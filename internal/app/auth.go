@@ -163,13 +163,13 @@ func (s *Server) newLoginToken(q execer, email string) (string, error) {
 }
 
 func (s *Server) handleMe(c *Ctx) (any, error) {
-	u, _, err := s.currentUser(c.R)
+	u, tokenOrg, err := s.currentUser(c.R)
 	if err != nil {
 		return nil, err
 	}
 	out := map[string]any{"user": u, "oidc": s.cfg.OIDCIssuer != "", "mail": s.cfg.SMTPAddr != ""}
 	if u != nil {
-		out["orgs"], err = rows(s.db.R, "SELECT o.id,o.name,o.slug,m.role FROM orgs o JOIN members m ON m.org_id=o.id WHERE m.user_id=? ORDER BY o.name", u.ID)
+		out["orgs"], err = rows(s.db.R, "SELECT o.id,o.name,o.slug,m.role FROM orgs o JOIN members m ON m.org_id=o.id WHERE m.user_id=?1 AND ?2 IN ('',o.id) ORDER BY o.name", u.ID, tokenOrg)
 		if err != nil {
 			return nil, err
 		}

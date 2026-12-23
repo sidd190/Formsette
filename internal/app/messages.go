@@ -56,6 +56,9 @@ func (s *Server) drainOutbox(ctx context.Context) {
 		rs.Close()
 		slots := make(chan struct{}, 8)
 		for _, r := range due {
+			if ctx.Err() != nil {
+				break // shutting down: the rest stays queued
+			}
 			slots <- struct{}{}
 			go func() {
 				defer func() { <-slots }()
@@ -74,7 +77,7 @@ func (s *Server) drainOutbox(ctx context.Context) {
 func (s *Server) deliver(ctx context.Context, r outboxRow) {
 	var err error
 	if r.kind == "hook" {
-		err = s.sendHook(ctx, r)
+		err = s.sendHook(context.WithoutCancel(ctx), r) // the client has its own timeout
 	} else {
 		err = s.sendMail(r)
 	}

@@ -138,3 +138,17 @@ func TestWebhooksSignedAndPrivateBlocked(t *testing.T) {
 		t.Fatal("no signed delivery", p)
 	}
 }
+
+func TestShutdownLeavesDueMessagesQueued(t *testing.T) {
+	e := newEnv(t)
+	o, org := e.org("o@a.edu", "Club")
+	o.ok("POST", "/api/orgs/"+org+"/webhooks", map[string]any{"url": "https://example.org/h"})
+	_, slug := e.event(o, org, nil)
+	e.register(slug, "a@x.in")
+	ctx, cancel := context.WithCancel(context.Background())
+	cancel()
+	e.s.drainOutbox(ctx)
+	if e.count("SELECT count(*) FROM outbox WHERE kind='hook' AND state='queued' AND attempts=0") != 1 {
+		t.Fatal("shutdown spent a delivery attempt")
+	}
+}

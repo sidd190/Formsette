@@ -40,3 +40,10 @@ CREATE TABLE IF NOT EXISTS ops(id TEXT NOT NULL, event_id TEXT NOT NULL REFERENC
 CREATE TABLE IF NOT EXISTS audit(id INTEGER PRIMARY KEY, org_id TEXT NOT NULL, actor TEXT NOT NULL, action TEXT NOT NULL, target TEXT NOT NULL DEFAULT '', detail TEXT NOT NULL DEFAULT '', at INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS webhooks(id TEXT PRIMARY KEY, org_id TEXT NOT NULL REFERENCES orgs(id) ON DELETE CASCADE, url TEXT NOT NULL, secret TEXT NOT NULL, created_at INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS api_tokens(id TEXT PRIMARY KEY, org_id TEXT NOT NULL REFERENCES orgs(id) ON DELETE CASCADE, user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE, name TEXT NOT NULL, token_hash TEXT NOT NULL UNIQUE, created_at INTEGER NOT NULL);
+-- Without these, erasing or deleting an event scans each child table once per registration.
+CREATE INDEX IF NOT EXISTS history_reg ON history(reg_id);
+CREATE INDEX IF NOT EXISTS files_reg ON files(reg_id);
+CREATE INDEX IF NOT EXISTS attendance_reg ON attendance(reg_id);
+CREATE INDEX IF NOT EXISTS outbox_reg ON outbox(reg_id);
+CREATE INDEX IF NOT EXISTS outbox_event ON outbox(event_id, created_at);
+CREATE INDEX IF NOT EXISTS audit_org ON audit(org_id, id);

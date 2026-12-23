@@ -7,6 +7,7 @@ import (
 	"errors"
 	"fmt"
 	"log"
+	"net"
 	"net/http"
 	"os"
 	"os/signal"
@@ -80,17 +81,34 @@ func run(args []string) error {
 	defer s.Close()
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
-	go s.Run(ctx)
+	worker := make(chan struct{})
+	go func() { defer close(worker); s.Run(ctx) }()
 	srv := &http.Server{Addr: addr, Handler: s.Handler(), ReadHeaderTimeout: 10 * time.Second, ReadTimeout: time.Minute, WriteTimeout: 2 * time.Minute, IdleTimeout: 2 * time.Minute}
+	l, err := net.Listen("tcp", addr)
+	if err != nil {
+		return err
+	}
+	log.Printf("formsette on %s, public address %s", addr, cfg.BaseURL)
+	if err := serve(ctx, srv, l); err != nil {
+		return err
+	}
+	<-worker // deliveries in flight record their result before the database closes
+	return nil
+}
+
+// serve runs until ctx ends, then waits for the requests in flight.
+func serve(ctx context.Context, srv *http.Server, l net.Listener) error {
+	done := make(chan struct{})
 	go func() {
+		defer close(done)
 		<-ctx.Done()
 		c, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 		defer cancel()
 		srv.Shutdown(c)
 	}()
-	log.Printf("formsette on %s, public address %s", addr, cfg.BaseURL)
-	if err := srv.ListenAndServe(); !errors.Is(err, http.ErrServerClosed) {
+	if err := srv.Serve(l); !errors.Is(err, http.ErrServerClosed) {
 		return err
 	}
+	<-done // Serve returns as soon as Shutdown starts
 	return nil
 }

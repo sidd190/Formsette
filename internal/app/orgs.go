@@ -138,7 +138,8 @@ func (s *Server) handlePutMember(c *Ctx) (any, error) {
 		if _, err := tx.Exec("DELETE FROM member_events WHERE org_id=? AND user_id=?", c.OrgID, uid); err != nil {
 			return err
 		}
-		for _, ev := range in.Events {
+		slices.Sort(in.Events)
+		for _, ev := range slices.Compact(in.Events) {
 			res, err := tx.Exec("INSERT INTO member_events SELECT ?,?,id FROM events WHERE id=? AND org_id=?", c.OrgID, uid, ev, c.OrgID)
 			if err != nil {
 				return err

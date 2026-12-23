@@ -100,6 +100,14 @@ func (s *Server) handleMineUpdate(c *Ctx) (any, error) {
 		return nil, fail(409, "This registration can no longer be changed")
 	}
 	return nil, s.db.Tx(c.R.Context(), func(tx *sql.Tx) error {
+		// The upload can be slow: an erasure or a decision may have landed since the first read.
+		var email string
+		if err := tx.QueryRow("SELECT email,state FROM registrations WHERE id=?", m.id).Scan(&email, &m.state); err != nil {
+			return err
+		}
+		if email != m.email || !m.editable() {
+			return fail(409, "This registration can no longer be changed")
+		}
 		// An edit moves the answers to the current form version.
 		form, err := s.latestForm(tx, m.ev)
 		if err != nil {

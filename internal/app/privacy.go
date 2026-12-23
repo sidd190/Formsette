@@ -14,6 +14,8 @@ func erase(tx *sql.Tx, regID string) error {
 		"DELETE FROM history WHERE reg_id=?",
 		"DELETE FROM outbox WHERE reg_id=?",
 		"UPDATE attendance SET reason='' WHERE reg_id=?",
+		// A replayed gate operation must not give the name back.
+		`UPDATE ops SET result=json_remove(result,'$.name') WHERE event_id=(SELECT event_id FROM registrations WHERE id=?1) AND json_extract(result,'$.reg')=?1`,
 		"UPDATE registrations SET name='Erased',email='',enrollment='',phone='',answers='{}',idem=NULL,state=CASE WHEN EXISTS(SELECT 1 FROM attendance a WHERE a.reg_id=registrations.id AND a.in_at>0) THEN state ELSE 'cancelled' END WHERE id=?",
 	} {
 		if _, err := tx.Exec(q, regID); err != nil {

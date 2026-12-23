@@ -103,3 +103,68 @@ func TestOwnDataExportEraseAndRetention(t *testing.T) {
 		t.Fatal("retention did not apply")
 	}
 }
+
+func TestScopedRolesListOnlyTheirEvents(t *testing.T) {
+	e := newEnv(t)
+	o, org := e.org("o@a.edu", "Club")
+	p, _ := e.event(o, org, nil)
+	e.event(o, org, nil)
+	mine := p[strings.LastIndex(p, "/")+1:]
+	v := e.member(o, org, "v@a.edu", "volunteer")
+	// Naming an event twice must not be a server error.
+	o.ok("PUT", "/api/orgs/"+org+"/members", map[string]any{"email": "v@a.edu", "role": "volunteer", "events": []string{mine, mine}})
+	// The old query read the organization id as a boolean, so try one that looks true.
+	e.s.db.W.Exec("PRAGMA foreign_keys=0")
+	for _, table := range []string{"orgs SET id", "members SET org_id", "events SET org_id", "member_events SET org_id"} {
+		if _, err := e.s.db.W.Exec("UPDATE " + table + "='7ORG'"); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if got := v.ok("GET", "/api/orgs/7ORG/events", nil)["events"].([]any); len(got) != 1 {
+		t.Fatal("volunteer sees events outside their list", len(got))
+	}
+	if got := o.ok("GET", "/api/orgs/7ORG/events", nil)["events"].([]any); len(got) != 2 {
+		t.Fatal("owner lost events", len(got))
+	}
+}
+
+func TestTokenSeesOnlyItsOrganization(t *testing.T) {
+	e := newEnv(t)
+	o, org := e.org("o@a.edu", "Club")
+	o.ok("POST", "/api/orgs", map[string]any{"name": "Private"})
+	c := e.anon()
+	c.http.Transport = bearer(o.ok("POST", "/api/orgs/"+org+"/tokens", map[string]any{"name": "ci"})["token"].(string))
+	if got := c.ok("GET", "/api/me", nil)["orgs"].([]any); len(got) != 1 {
+		t.Fatal(got)
+	}
+}
+
+func TestErasureReachesGateResults(t *testing.T) {
+	e := newEnv(t)
+	o, org := e.org("o@a.edu", "Club")
+	p, slug := e.event(o, org, nil)
+	reg := e.register(slug, "a@x.in")["id"].(string)
+	scan := op("scan", "in", reg, now(), nil)
+	o.sync(p, "A", scan)
+	o.ok("DELETE", p+"/responses/"+reg, nil)
+	if r := o.sync(p, "A", scan)[0]; r["name"] != nil || r["result"] != "ok" {
+		t.Fatal(r)
+	}
+}
+
+func TestChildLookupsUseIndexes(t *testing.T) {
+	e := newEnv(t)
+	for _, q := range []string{
+		"SELECT * FROM history WHERE reg_id='x'", "SELECT field FROM files WHERE reg_id='x'",
+		"SELECT * FROM attendance WHERE reg_id='x'", "SELECT * FROM outbox WHERE reg_id='x'",
+		"SELECT * FROM outbox WHERE event_id='x' ORDER BY created_at DESC", "SELECT * FROM audit WHERE org_id='x' ORDER BY id DESC",
+	} {
+		plan, err := rows(e.s.db.R, "EXPLAIN QUERY PLAN "+q)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if d := plan[0]["detail"].(string); !strings.Contains(d, "INDEX") {
+			t.Error(q, d)
+		}
+	}
+}

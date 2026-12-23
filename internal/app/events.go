@@ -139,9 +139,9 @@ func (s *Server) handleListEvents(c *Ctx) (any, error) {
 	ev, err := rows(s.db.R, `SELECT e.id,e.slug,e.title,e.venue,e.starts_at,e.status,e.capacity,
 		(SELECT count(*) FROM registrations r WHERE r.event_id=e.id AND r.state<>'cancelled') AS registrations,
 		(SELECT count(*) FROM attendance a WHERE a.event_id=e.id AND a.in_at>0) AS arrived
-		FROM events e WHERE e.org_id=? AND (?1 OR NOT EXISTS(SELECT 1 FROM member_events WHERE org_id=?2 AND user_id=?3)
-		  OR e.id IN (SELECT event_id FROM member_events WHERE org_id=?2 AND user_id=?3)) ORDER BY e.created_at DESC`,
-		c.OrgID, c.OrgID, c.User.ID)
+		FROM events e WHERE e.org_id=?1 AND (?3 OR NOT EXISTS(SELECT 1 FROM member_events WHERE org_id=?1 AND user_id=?2)
+		  OR e.id IN (SELECT event_id FROM member_events WHERE org_id=?1 AND user_id=?2)) ORDER BY e.created_at DESC`,
+		c.OrgID, c.User.ID, c.Role != "reviewer" && c.Role != "volunteer")
 	return map[string]any{"events": ev}, err
 }
 

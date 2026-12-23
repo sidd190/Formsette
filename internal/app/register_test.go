@@ -2,10 +2,12 @@ package app
 
 import (
 	"bytes"
+	"io"
 	"mime/multipart"
 	"net/http"
 	"sync"
 	"testing"
+	"time"
 )
 
 // event publishes an event with the given settings and returns its admin path and slug.
@@ -136,5 +138,37 @@ func TestCrossSiteBlocked(t *testing.T) {
 	res, err := http.DefaultClient.Do(req)
 	if err != nil || res.StatusCode != 403 {
 		t.Fatal(res.StatusCode, err)
+	}
+}
+
+func TestEditCannotOutliveErasure(t *testing.T) {
+	e := newEnv(t)
+	o, org := e.org("o@a.edu", "Club")
+	p, slug := e.event(o, org, nil)
+	res := e.register(slug, "a@x.in")
+	body, send := io.Pipe()
+	req, _ := http.NewRequest("PUT", e.url+"/api/r", body)
+	req.Header.Set("Content-Type", "application/json")
+	req.Header.Set("X-Ticket", res["token"].(string))
+	code := make(chan int, 1)
+	go func() {
+		r, err := http.DefaultClient.Do(req)
+		if err != nil {
+			code <- 0
+			return
+		}
+		r.Body.Close()
+		code <- r.StatusCode
+	}()
+	io.WriteString(send, `{"name":"Ravi",`)
+	time.Sleep(200 * time.Millisecond) // the link is accepted while the body is still arriving
+	o.ok("DELETE", p+"/responses/"+res["id"].(string), nil)
+	io.WriteString(send, `"phone":"9999999999","answers":{}}`)
+	send.Close()
+	if got := <-code; got != 409 {
+		t.Fatal("edit accepted after erasure", got)
+	}
+	if e.count("SELECT count(*) FROM registrations WHERE name<>'Erased' OR phone<>''") != 0 {
+		t.Fatal("personal data came back")
 	}
 }
