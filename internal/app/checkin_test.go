@@ -166,3 +166,11 @@ func TestTicketVector(t *testing.T) {
 		t.Fatal(got)
 	}
 }
+
+func TestColumnName(t *testing.T) {
+	for i, want := range map[int]string{0: "A", 25: "Z", 26: "AA", 27: "AB", 52: "BA", 701: "ZZ", 702: "AAA"} {
+		if got := columnName(i); got != want {
+			t.Fatal(i, got, want)
+		}
+	}
+}

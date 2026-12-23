@@ -6,6 +6,7 @@ import (
 	"encoding/csv"
 	"encoding/json"
 	"encoding/xml"
+	"fmt"
 	"io"
 	"mime"
 	"strconv"
@@ -126,14 +127,22 @@ func (s *Server) table(ev *Event, scope string) ([][]string, error) {
 	return out, nil
 }
 
+// columnName turns 0, 1, 26 into A, B, AA.
+func columnName(i int) string {
+	if i < 26 {
+		return string(rune('A' + i))
+	}
+	return columnName(i/26-1) + columnName(i%26)
+}
+
 // writeXLSX writes the smallest workbook spreadsheet programs open: one sheet of inline strings.
 func writeXLSX(w io.Writer, table [][]string) error {
 	var sheet bytes.Buffer
 	sheet.WriteString(`<?xml version="1.0" encoding="UTF-8"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>`)
-	for _, row := range table {
-		sheet.WriteString("<row>")
-		for _, v := range row {
-			sheet.WriteString(`<c t="inlineStr"><is><t xml:space="preserve">`)
+	for i, row := range table {
+		fmt.Fprintf(&sheet, `<row r="%d">`, i+1)
+		for j, v := range row {
+			fmt.Fprintf(&sheet, `<c r="%s%d" t="inlineStr"><is><t xml:space="preserve">`, columnName(j), i+1)
 			xml.EscapeText(&sheet, []byte(v))
 			sheet.WriteString("</t></is></c>")
 		}
