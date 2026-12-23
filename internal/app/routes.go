@@ -65,5 +65,8 @@ func (s *Server) routes() []route {
 		{"POST /api/r/rsvp", pPublic, s.handleMineRSVP},
 		{"POST /api/r/cancel", pPublic, s.handleMineCancel},
 		{"GET /api/r/calendar", pPublic, s.handleMineICS},
+		{"GET /api/r/export", pPublic, s.handleMineExport},
+		{"POST /api/r/erase", pPublic, s.handleMineErase},
+		{"GET /api/openapi.json", pPublic, s.handleOpenAPI},
 	}
 }
