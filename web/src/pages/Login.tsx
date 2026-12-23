@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useLocation, Link } from "wouter";
 import { api, useLoad } from "../lib/api";
 import { PersonMark } from "../PersonMark";
-import { Labeled, useAct } from "../ui";
+import { Labeled, useAct, Title } from "../ui";
 
 export default function Login() {
   const [, go] = useLocation();
@@ -50,7 +50,8 @@ export default function Login() {
           </>
         ) : (
           <form onSubmit={submit}>
-            <h1>Organizer sign in</h1>
+            <Title>Sign in</Title>
+      <h1>Organizer sign in</h1>
             <Labeled label="Email">{(id) => <input id={id} type="email" autoComplete="username" required value={email} onChange={(e) => setEmail(e.target.value)} />}</Labeled>
             <Labeled label="Password" hint="Leave empty to get a sign-in link by mail. Also how you recover a lost password.">
               {(id, d) => <input id={id} aria-describedby={d} type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />}

@@ -4,11 +4,12 @@ import { api, ApiError, useLoad, when } from "../lib/api";
 import { FormFields } from "../FormFields";
 import { newOpID } from "../lib/gate";
 import type { Answers } from "../lib/form";
-import { Labeled, useSay, Empty, Loading } from "../ui";
+import { Labeled, useSay, Empty, Loading, Title } from "../ui";
 
 export function Banner({ title, meta, org }: { title: string; meta: string[]; org?: string }) {
   return (
     <header className="flex-banner">
+      <Title>{title}</Title>
       <h1>{title}</h1>
       <p>{meta.filter(Boolean).map((m) => <span key={m}>{m}</span>)}</p>
       {org && <p className="by">{org}</p>}

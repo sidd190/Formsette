@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { Link, useLocation } from "wouter";
 import { api, useLoad, when, fromInput } from "../lib/api";
-import { Check, Dialog, Gate, Labeled, useAct, Empty } from "../ui";
+import { Check, Dialog, Gate, Labeled, useAct, Empty, Title } from "../ui";
 import { Top } from "./Top";
 
 export default function Staff({ org }: { org?: string }) {
@@ -30,6 +30,7 @@ function Orgs({ me, reload }: { me: any; reload: () => void }) {
   const [pw, setPw] = useState("");
   return (
     <>
+      <Title>Your clubs</Title>
       <h1>Your clubs and cells</h1>
       {me.orgs.length === 0 && <Empty>{me.user.instanceAdmin ? "Create the first one below." : "Nobody has added you to an organization yet. Ask its owner."}</Empty>}
       <ul className="rows">
@@ -66,7 +67,8 @@ function Org({ id }: { id: string }) {
   return (
     <Gate error={org.error || events.error} loading={!org.data || !events.data}>
       <div className="head">
-        <h1>{org.data?.name}</h1>
+        <Title>{org.data?.name}</Title>
+      <h1>{org.data?.name}</h1>
         {edit && <button className="btn go" onClick={() => setAdding(true)}>New event</button>}
       </div>
       {events.data?.events.length === 0 && <Empty>No events yet. {edit ? "Start one and build its form." : "An organizer has to create one."}</Empty>}

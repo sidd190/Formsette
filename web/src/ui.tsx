@@ -103,3 +103,12 @@ export function Dialog({ title, onClose, children }: { title: string; onClose: (
 
 export const STATE_WORD: Record<string, string> = { submitted: "In the list", waitlisted: "Waitlist", shortlisted: "Shortlisted", accepted: "Confirmed", rejected: "Not selected", cancelled: "Cancelled" };
 export const Tag = ({ state }: { state: string }) => <span className={"tag " + state}>{STATE_WORD[state] || state}</span>;
+
+/** Names the browser tab after what is on the page. */
+export function Title({ children }: { children?: string }) {
+  useEffect(() => {
+    document.title = children ? `${children} | Formsette` : "Formsette";
+    return () => void (document.title = "Formsette");
+  }, [children]);
+  return null;
+}

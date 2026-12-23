@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect } from "react";
 import { Link } from "wouter";
 import { useLoad, when } from "../lib/api";
-import { Gate, Loading } from "../ui";
+import { Gate, Loading, Title } from "../ui";
 import { Top } from "./Top";
 
 const Builder = lazy(() => import("./Builder"));
@@ -48,7 +48,8 @@ export default function EventPage({ org, id, tab }: { org: string; id: string; t
             <>
               <div className="head">
                 <div>
-                  <h1>{ev.data.title}</h1>
+                  <Title>{ev.data.title}</Title>
+      <h1>{ev.data.title}</h1>
                   <p className="lede">{[when(ev.data.startsAt), ev.data.venue].filter(Boolean).join(", ")} <span className={"tag " + ev.data.status}>{ev.data.status}</span></p>
                 </div>
                 <div className="actions">
