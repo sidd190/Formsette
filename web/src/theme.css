@@ -362,3 +362,7 @@ th { font-size: .92rem; color: var(--soft); }
 .step .screen { box-shadow: 0 0 0 0 var(--ink); } .step .pic::after { content: ""; position: absolute; inset: auto 0 0; height: 30%; background: linear-gradient(transparent, var(--tint)); pointer-events: none; } .step .screen { z-index: 1; }
 @media print { .toast { display: none; } }
 @media (max-width: 640px) { .land-foot { flex-direction: column; align-items: flex-start; } }
+/* Tabs run off the side of a phone: fade there, so it reads as more to scroll. */
+@media (max-width: 640px) { .tabs { -webkit-mask-image: linear-gradient(90deg, #000 88%, transparent); mask-image: linear-gradient(90deg, #000 88%, transparent); padding-right: 12%; } .lede .tag { margin-left: 0; } }
+.rows:empty { display: none; }
+.signsheet th { color: var(--ink); }

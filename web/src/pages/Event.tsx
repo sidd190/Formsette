@@ -1,4 +1,4 @@
-import { lazy, Suspense } from "react";
+import { lazy, Suspense, useEffect } from "react";
 import { Link } from "wouter";
 import { useLoad, when } from "../lib/api";
 import { Gate, Loading } from "../ui";
@@ -32,6 +32,11 @@ export default function EventPage({ org, id, tab }: { org: string; id: string; t
   const tabs = TABS.filter((t) => can(t[2]));
   const current = tabs.find((t) => t[0] === tab) || tabs[0];
   const Body = current?.[3];
+  const ready = !!ev.data && !!orgData.data;
+  useEffect(() => {
+    const bar = document.querySelector<HTMLElement>(".tabs"), here = bar?.querySelector<HTMLElement>("[aria-current]");
+    if (bar && here) bar.scrollLeft = here.offsetLeft - bar.offsetLeft - 24;
+  }, [ready, tab]);
   return (
     <>
       <Top me={me.data}>
