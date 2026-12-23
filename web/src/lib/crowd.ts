@@ -1,11 +1,12 @@
-// The crowd seen from straight above, as from a drone: every figure is one response.
+// The crowd: every figure is one response.
 export type Figure = {
   id: string; x: number; y: number; tx: number; ty: number; a: number;
-  shirt: string; hair: string; band?: string; label?: string; you?: boolean; faded?: boolean; phase: number; speed: number;
+  shirt: string; hair: string; skin: string; band?: string; label?: string; you?: boolean; faded?: boolean; phase: number; speed: number;
 };
 
-const SHIRTS = ["#e0301e", "#ffcf00", "#3552ff", "#12a866", "#ff7a1a", "#e9eef2", "#00a3c4", "#d6336c", "#8a9a5b", "#40506a"];
+const SHIRTS = ["#e0301e", "#ffc629", "#3552ff", "#12a866", "#ff7a1a", "#e9eef2", "#00a3c4", "#d6336c", "#8a9a5b", "#40506a"];
 const HAIR = ["#1d130d", "#2b1b12", "#0e0c0b", "#3a2416"];
+const SKIN = ["#8a5636", "#a9714b", "#6b3f27", "#c58c63"];
 
 const hash = (s: string) => {
   let h = 2166136261;
@@ -16,7 +17,7 @@ export const rand = (id: string, n: number) => (hash(id + ":" + n) % 1000) / 100
 
 export function figure(id: string, x: number, y: number): Figure {
   const h = hash(id);
-  return { id, x, y, tx: x, ty: y, a: rand(id, 3) * Math.PI * 2, shirt: SHIRTS[h % SHIRTS.length], hair: HAIR[(h >>> 8) % HAIR.length], phase: rand(id, 1) * 6, speed: 0.75 + rand(id, 2) * 0.6 };
+  return { id, x, y, tx: x, ty: y, a: rand(id, 3) * Math.PI * 2, shirt: SHIRTS[h % SHIRTS.length], hair: HAIR[(h >>> 8) % HAIR.length], skin: SKIN[(h >>> 12) % SKIN.length], phase: rand(id, 1) * 6, speed: 0.75 + rand(id, 2) * 0.6 };
 }
 
 /** Walk every figure towards its target, keeping shoulders from overlapping. */
@@ -53,26 +54,31 @@ export function step(list: Figure[], dt: number, size: number) {
 
 export function drawFigure(c: CanvasRenderingContext2D, f: Figure, size: number) {
   const moving = Math.hypot(f.tx - f.x, f.ty - f.y) > 2;
-  const sway = moving ? Math.sin(f.phase * 3) * 0.18 : 0;
+  const alpha = c.globalAlpha;
   c.save();
-  c.globalAlpha = f.faded ? 0.25 : 1;
-  c.translate(f.x, f.y);
-  c.fillStyle = "rgba(0,0,0,.35)";
-  c.beginPath();
-  c.ellipse(size * 0.35, size * 0.45, size * 0.75, size * 0.55, 0, 0, 7);
+  c.globalAlpha = alpha * (f.faded ? 0.3 : 1);
+  c.translate(f.x, f.y - (moving ? Math.abs(Math.sin(f.phase * 3)) * size * 0.22 : 0));
+  c.lineWidth = Math.max(0.8, size * 0.09);
+  c.strokeStyle = "#1c1626";
+  c.fillStyle = f.shirt;
+  c.beginPath(); // shoulders
+  c.moveTo(-size * 0.8, size * 0.95);
+  c.bezierCurveTo(-size * 0.8, -size * 0.1, size * 0.8, -size * 0.1, size * 0.8, size * 0.95);
+  c.closePath();
   c.fill();
-  c.rotate(f.a + sway);
-  c.fillStyle = f.shirt; // shoulders
-  c.beginPath();
-  c.ellipse(0, 0, size * 0.42, size * 0.8, 0, 0, 7);
-  c.fill();
+  c.stroke();
   if (f.band) {
-    c.fillStyle = f.band; // wristband on the right hand
-    c.fillRect(size * 0.05, size * 0.66, size * 0.42, size * 0.22);
+    c.fillStyle = f.band; // wristband
+    c.fillRect(size * 0.3, size * 0.5, size * 0.46, size * 0.28);
   }
+  c.fillStyle = f.skin;
+  c.beginPath();
+  c.arc(0, -size * 0.38, size * 0.44, 0, 7);
+  c.fill();
+  c.stroke();
   c.fillStyle = f.hair;
   c.beginPath();
-  c.arc(size * 0.08, 0, size * 0.42, 0, 7);
+  c.arc(0, -size * 0.42, size * 0.46, Math.PI, 0);
   c.fill();
   c.restore();
 }
@@ -93,7 +99,7 @@ export const reducedMotion = () => matchMedia("(prefers-reduced-motion: reduce)"
 /** Marker-pen circle and name, the way a volunteer would mark one person on a printout. */
 export function mark(c: CanvasRenderingContext2D, f: Figure, size: number, text: string, width: number) {
   c.save();
-  c.strokeStyle = "#ffcf00";
+  c.strokeStyle = "#2438d6";
   c.lineWidth = 2.5;
   c.beginPath();
   for (let i = 0; i <= 44; i++) {
@@ -104,8 +110,8 @@ export function mark(c: CanvasRenderingContext2D, f: Figure, size: number, text:
     else c.moveTo(x, y);
   }
   c.stroke();
-  c.font = "700 18px Kalam, cursive";
-  c.fillStyle = "#ffcf00";
+  c.font = "600 16px Mukta, sans-serif";
+  c.fillStyle = "#2438d6";
   const w = c.measureText(text).width;
   c.fillText(text, Math.max(6, Math.min(width - w - 6, f.x - w / 2)), f.y - size * 2.4);
   c.restore();

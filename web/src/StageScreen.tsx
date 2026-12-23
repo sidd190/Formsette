@@ -2,7 +2,6 @@
 import QRCode from "qrcode";
 import { useEffect, useState } from "react";
 import { FormFields } from "./FormFields";
-import { COUNT, coming } from "./lib/journey";
 import { TEMPLATES } from "./lib/templates";
 import { fill, STARTERS } from "./lib/messages";
 import { PersonMark } from "./PersonMark";
@@ -13,7 +12,6 @@ import { Wristband } from "./Wristband";
 const form = { sections: [{ ...TEMPLATES[0].form.sections[0], title: "" }] };
 const sample = { name: "there", event: "Line Follower Night", date: "Friday, 6 pm", venue: "the auditorium", link: "your ticket link" };
 const rows = [["p57", "You", "shortlisted"], ["p3", "Applicant 2", "submitted"], ["p8", "Applicant 3", "shortlisted"]];
-const confirmed = Array.from({ length: COUNT }, (_, i) => i).filter(coming).length;
 
 function Ticket() {
   const [img, setImg] = useState("");
@@ -31,7 +29,7 @@ export function StageScreen({ stage }: { stage: number }) {
       {stage === 3 && <div className="rsvp"><h2>Are you coming?</h2><button className="btn" aria-pressed="true">Yes, I am coming</button> <button className="btn">I cannot come</button></div>}
       {stage === 4 && <Ticket />}
       {stage === 5 && <div className="verdict in"><VerdictFace kind="in" title="Come in" detail="You" /></div>}
-      {stage === 6 && <div className="door"><p className="count"><b>{confirmed - 12}</b> inside <span>of {confirmed} confirmed</span></p></div>}
+      {stage === 6 && <div className="door"><p className="count"><b>88</b> inside <span>of 100 confirmed</span></p></div>}
       {stage === 7 && (
         <table className="paper"><thead><tr><th>S. No.</th><th>Name</th><th>Present</th><th>Signature</th></tr></thead>
           <tbody>{["You", "Applicant 2", "Applicant 3", "Applicant 4"].map((n, i) => <tr key={n}><td>{i + 1}</td><td>{n}</td><td>P</td><td /></tr>)}</tbody></table>

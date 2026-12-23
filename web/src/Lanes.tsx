@@ -52,15 +52,15 @@ export function Lanes({ people, picked, hot, filter, onFilter }: { people: P[]; 
         else step(list, Math.min(0.05, (t - last) / 1000), size);
         last = t;
         c.clearRect(0, 0, w, h);
-        c.fillStyle = "#46536a";
-        for (let i = 1; i < LANES.length; i++) c.fillRect(i * lane - 1, 0, 2, h);
+        c.fillStyle = "#1c1626";
+        for (let i = 1; i < LANES.length; i++) c.fillRect(Math.round(i * lane), 0, 1, h);
         for (const f of list) drawFigure(c, f, size);
         for (const p of people) {
           const f = figs.current.get(p.id);
           if (!f) continue;
           if (p.id === hot) mark(c, f, size, p.name, w);
           else if (picked.has(p.id)) {
-            c.strokeStyle = "#ffcf00";
+            c.strokeStyle = "#2438d6";
             c.lineWidth = 2;
             c.beginPath();
             c.arc(f.x, f.y, size * 1.2, 0, 7);

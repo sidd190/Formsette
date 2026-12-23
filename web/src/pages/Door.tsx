@@ -74,7 +74,7 @@ function Crowd({ people }: { people: P[] }) {
         f.tx = through ? w * 0.52 : tx;
         f.ty = through ? h * 0.5 : ty;
         f.faded = p.state !== "accepted" && !p.inAt;
-        f.band = p.inAt ? "#12a866" : p.rsvp === "yes" ? "#ffcf00" : undefined;
+        f.band = p.inAt ? "#12a866" : p.rsvp === "yes" ? "#ffc629" : undefined;
         return f;
       });
       return { list, size };
@@ -86,11 +86,11 @@ function Crowd({ people }: { people: P[] }) {
       else step(list, Math.min(0.05, (t - last) / 1000), size);
       last = t;
       c.clearRect(0, 0, w, h);
-      c.fillStyle = "#1d2633";
+      c.fillStyle = "#ffc629";
       c.fillRect(w * 0.54, 0, w * 0.46, h); // the hall
-      c.fillStyle = "#edf6f1";
+      c.fillStyle = "#ffffff";
       c.fillRect(w * 0.515, h * 0.36, w * 0.012, h * 0.28); // tube light over the door
-      c.fillStyle = "#46536a";
+      c.fillStyle = "#1c1626";
       c.fillRect(w * 0.52, 0, 3, h * 0.36);
       c.fillRect(w * 0.52, h * 0.64, 3, h * 0.36);
       for (const f of list) drawFigure(c, f, size);

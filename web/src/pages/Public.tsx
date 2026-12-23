@@ -9,7 +9,6 @@ import { Labeled, useSay } from "../ui";
 export function Banner({ title, meta, org }: { title: string; meta: string[]; org?: string }) {
   return (
     <header className="flex-banner">
-      {["tl", "tr", "bl", "br"].map((c) => <i key={c} className={"eyelet " + c} aria-hidden="true" />)}
       <h1>{title}</h1>
       <p>{meta.filter(Boolean).map((m) => <span key={m}>{m}</span>)}</p>
       {org && <p className="by">{org}</p>}
