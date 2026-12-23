@@ -1,9 +1,9 @@
 // The home page picture: sign-ups run in, become a ticket, and walk to a seat. The code is a real QR code.
 import QRCode from "qrcode";
 import { useEffect, useRef } from "react";
+import { ink } from "./lib/ink";
 import { drawFigure, figure, fit, rand, reducedMotion } from "./lib/crowd";
 
-const INK = "#1c1626", GROUND = "#ffc629", BLUE = "#2438d6";
 const ANSWERS = ["Asha, 1st year", "Ravi, tech team", "Meera, design", "You", "Imran, 3rd year", "Zoya, needs a laptop", "Kabir, walk-in", "Nisha, 2nd year", "Dev, vegetarian", "Tenzin, robotics", "Farah, 1st year"];
 const FIRST = 3; // the line "You" comes in on
 const SEATS = 48, EVERY = 0.42, WALK = 3.4, LOOP = SEATS * EVERY + WALK + 5;
@@ -13,12 +13,13 @@ const code = (n: number) => QRCode.create(`Formsette sample ticket ${n}`, { erro
 const ease = (k: number) => (k < 0.5 ? 4 * k ** 3 : 1 - (-2 * k + 2) ** 3 / 2);
 const clamp = (v: number) => Math.max(0, Math.min(1, v));
 const people = Array.from({ length: SEATS }, (_, i) => Object.assign(figure("s" + i, 0, 0), { speed: 1 }));
-people[FIRST].shirt = BLUE;
 
 export function Flow() {
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     const el = ref.current!;
+    const INK = ink("ink"), GROUND = ink("brand"), BLUE = ink("blue");
+    people[FIRST].shirt = BLUE;
     let view = fit(el), raf = 0, seen = true;
     const codes = Array.from({ length: 4 }, (_, i) => code(i));
 
@@ -71,7 +72,7 @@ export function Flow() {
       c.strokeStyle = INK;
       c.setLineDash([2, 5]);
       for (let r = 0; r < rows; r++) {
-        const y = y0 + r * gap;
+        const y = y0 + r * gap - gap / 2;
         c.beginPath();
         for (let k = 0; k <= 1.001; k += 0.04) c.lineTo(out + (x0 - gap - out) * k, mid + (y - mid) * ease(k));
         c.stroke();
@@ -85,7 +86,7 @@ export function Flow() {
         const k = (now - i * EVERY) / WALK;
         if (k < 0) return;
         const sx = x0 + s * gap, sy = y0 + r * gap, door = x0 - gap;
-        const reach = (sx - out) * clamp(k), x = out + reach, y = mid + (sy - mid) * ease(clamp(reach / (door - out)));
+        const reach = (sx - out) * clamp(k / 0.93), x = out + reach, aisle = sy - gap / 2, y = k > 0.93 ? aisle + (sy - aisle) * ease(clamp((k - 0.93) / 0.07)) : mid + (aisle - mid) * ease(clamp(reach / (door - out)));
         Object.assign(f, { tx: k < 1 ? x + 9 : x, ty: y, phase: now * 4 + i, x, y });
         c.globalAlpha = 1 - leaving;
         c.save();

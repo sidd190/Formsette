@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { Link } from "wouter";
 import { ApiError } from "./lib/api";
+import { PersonMark } from "./PersonMark";
 
 const Say = createContext<(msg: string) => void>(() => {});
 export const useSay = () => useContext(Say);
@@ -63,10 +64,24 @@ export function Check({ label, checked, onChange, hint }: { label: ReactNode; ch
   );
 }
 
+const FACES = ["zoya", "dev", "nisha", "kabir", "tenzin"];
+/** A short row of people waiting, and the sentence that says what to do next. */
+export function Empty({ children, alert }: { children: ReactNode; alert?: boolean }) {
+  return (
+    <div className="empty" role={alert ? "alert" : undefined}>
+      <span className="queue" aria-hidden="true">{FACES.map((id) => <PersonMark key={id} id={id} />)}</span>
+      <p>{children}</p>
+    </div>
+  );
+}
+
+/** Says nothing for the first moment, so a fast load never flashes. */
+export const Loading = () => <p className="loading" aria-busy="true"><i /><i /><i /><span>Loading</span></p>;
+
 export function Gate({ error, loading, children }: { error?: ApiError; loading: boolean; children: ReactNode }) {
-  if (error?.status === 401) return <p className="empty">Your session ended. <Link href="/login">Sign in again</Link>.</p>;
-  if (error && loading) return <p className="empty" role="alert">{error.message}</p>;
-  if (loading) return <p className="empty" aria-busy="true">Loading</p>;
+  if (error?.status === 401) return <Empty>Your session ended. <Link href="/login">Sign in again</Link>.</Empty>;
+  if (error && loading) return <Empty alert>{error.message}</Empty>;
+  if (loading) return <Loading />;
   return <>{children}</>;
 }
 

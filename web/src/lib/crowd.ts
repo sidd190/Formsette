@@ -1,10 +1,12 @@
+import { ink } from "./ink";
+
 // The crowd: every figure is one response.
 export type Figure = {
   id: string; x: number; y: number; tx: number; ty: number; a: number;
   shirt: string; hair: string; skin: string; band?: string; label?: string; you?: boolean; faded?: boolean; phase: number; speed: number;
 };
 
-const SHIRTS = ["#e0301e", "#ffc629", "#3552ff", "#12a866", "#ff7a1a", "#e9eef2", "#00a3c4", "#d6336c", "#8a9a5b", "#40506a"];
+const SHIRTS = ["#e0301e", "#ffc93c", "#3552ff", "#12a866", "#ff7a1a", "#e9eef2", "#00a3c4", "#d6336c", "#8a9a5b", "#40506a"];
 const HAIR = ["#1d130d", "#2b1b12", "#0e0c0b", "#3a2416"];
 const SKIN = ["#8a5636", "#a9714b", "#6b3f27", "#c58c63"];
 
@@ -59,7 +61,7 @@ export function drawFigure(c: CanvasRenderingContext2D, f: Figure, size: number)
   c.globalAlpha = alpha * (f.faded ? 0.3 : 1);
   c.translate(f.x, f.y - (moving ? Math.abs(Math.sin(f.phase * 3)) * size * 0.22 : 0));
   c.lineWidth = Math.max(0.8, size * 0.09);
-  c.strokeStyle = "#1c1626";
+  c.strokeStyle = ink("ink");
   c.fillStyle = f.shirt;
   c.beginPath(); // shoulders
   c.moveTo(-size * 0.8, size * 0.95);
@@ -99,7 +101,7 @@ export const reducedMotion = () => matchMedia("(prefers-reduced-motion: reduce)"
 /** Marker-pen circle and name, the way a volunteer would mark one person on a printout. */
 export function mark(c: CanvasRenderingContext2D, f: Figure, size: number, text: string, width: number) {
   c.save();
-  c.strokeStyle = "#2438d6";
+  c.strokeStyle = ink("blue");
   c.lineWidth = 2.5;
   c.beginPath();
   for (let i = 0; i <= 44; i++) {
@@ -111,7 +113,7 @@ export function mark(c: CanvasRenderingContext2D, f: Figure, size: number, text:
   }
   c.stroke();
   c.font = "600 16px Mukta, sans-serif";
-  c.fillStyle = "#2438d6";
+  c.fillStyle = ink("blue");
   const w = c.measureText(text).width;
   c.fillText(text, Math.max(6, Math.min(width - w - 6, f.x - w / 2)), f.y - size * 2.4);
   c.restore();

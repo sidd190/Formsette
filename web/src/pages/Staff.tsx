@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { Link, useLocation } from "wouter";
 import { api, useLoad, when, fromInput } from "../lib/api";
-import { Check, Dialog, Gate, Labeled, useAct } from "../ui";
+import { Check, Dialog, Gate, Labeled, useAct, Empty } from "../ui";
 import { Top } from "./Top";
 
 export default function Staff({ org }: { org?: string }) {
@@ -31,7 +31,7 @@ function Orgs({ me, reload }: { me: any; reload: () => void }) {
   return (
     <>
       <h1>Your clubs and cells</h1>
-      {me.orgs.length === 0 && <p className="empty">{me.user.instanceAdmin ? "Create the first one below." : "Nobody has added you to an organization yet. Ask its owner."}</p>}
+      {me.orgs.length === 0 && <Empty>{me.user.instanceAdmin ? "Create the first one below." : "Nobody has added you to an organization yet. Ask its owner."}</Empty>}
       <ul className="rows">
         {me.orgs.map((o: any) => (
           <li key={o.id}><Link href={`/app/o/${o.id}`} className="row"><b>{o.name}</b><span>{o.role}</span></Link></li>
@@ -69,7 +69,7 @@ function Org({ id }: { id: string }) {
         <h1>{org.data?.name}</h1>
         {edit && <button className="btn go" onClick={() => setAdding(true)}>New event</button>}
       </div>
-      {events.data?.events.length === 0 && <p className="empty">No events yet. {edit ? "Start one and build its form." : "An organizer has to create one."}</p>}
+      {events.data?.events.length === 0 && <Empty>No events yet. {edit ? "Start one and build its form." : "An organizer has to create one."}</Empty>}
       <ul className="rows">
         {events.data?.events.map((e: any) => (
           <li key={e.id}>

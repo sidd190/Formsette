@@ -4,7 +4,7 @@ import { api, ApiError, useLoad, when } from "../lib/api";
 import { FormFields } from "../FormFields";
 import { newOpID } from "../lib/gate";
 import type { Answers } from "../lib/form";
-import { Labeled, useSay } from "../ui";
+import { Labeled, useSay, Empty, Loading } from "../ui";
 
 export function Banner({ title, meta, org }: { title: string; meta: string[]; org?: string }) {
   return (
@@ -64,8 +64,8 @@ export default function Public({ slug }: { slug: string }) {
     }
   };
 
-  if (error) return <main className="night-page"><p className="empty">{error.status === 404 ? "This event does not exist or is not open yet." : error.message}</p></main>;
-  if (!ev) return <p className="empty" aria-busy="true">Loading</p>;
+  if (error) return <main className="night-page"><Empty>{error.status === 404 ? "This event does not exist or is not open yet." : error.message}</Empty></main>;
+  if (!ev) return <Loading />;
   return (
     <main className="night-page">
       <Banner title={ev.title} org={ev.org} meta={[when(ev.startsAt), ev.venue]} />

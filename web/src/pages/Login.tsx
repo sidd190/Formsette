@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useLocation, Link } from "wouter";
 import { api, useLoad } from "../lib/api";
+import { PersonMark } from "../PersonMark";
 import { Labeled, useAct } from "../ui";
 
 export default function Login() {
@@ -30,8 +31,9 @@ export default function Login() {
   };
 
   return (
-    <main className="night-page">
+    <main className="night-page mid">
       <Link href="/" className="wordmark">Formsette</Link>
+      <div className="over" aria-hidden="true">{["asha", "ravi", "meera", "imran", "farah", "you2"].map((id) => <PersonMark key={id} id={id} />)}</div>
       <div className="sheet narrow">
         {token ? (
           <>

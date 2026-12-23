@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { api, useLoad, when } from "../lib/api";
-import { Check, Gate, Labeled, STATE_WORD, useAct, useSay } from "../ui";
+import { Check, Gate, Labeled, STATE_WORD, useAct, useSay, Empty } from "../ui";
 import type { TabProps } from "./Event";
 import type { Resp } from "./Responses";
 import { STARTERS } from "../lib/messages";
@@ -68,7 +68,7 @@ export default function Messages({ base }: TabProps) {
         </aside>
       </div>
       <div className="head"><h2>Delivery</h2><button className="btn" onClick={() => run(async () => { await api("POST", base + "/messages/retry"); await sent.reload(); }, "Retrying")}>Retry unsent</button></div>
-      {sent.data?.messages.length === 0 ? <p className="empty">Nothing sent yet.</p> : (
+      {sent.data?.messages.length === 0 ? <Empty>Nothing sent yet.</Empty> : (
         <div className="table-wrap" role="region" aria-label="Table" tabIndex={0}><table>
           <thead><tr><th>To</th><th>Subject</th><th>State</th><th>When</th></tr></thead>
           <tbody>{sent.data?.messages.map((m: any) => (

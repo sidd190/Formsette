@@ -1,4 +1,5 @@
 // The shortlist as people: each response stands in the lane of its state and walks when it changes.
+import { ink } from "./lib/ink";
 import { useEffect, useRef } from "react";
 import { drawFigure, figure, fit, mark, reducedMotion, step, type Figure } from "./lib/crowd";
 import { STATE_WORD } from "./ui";
@@ -37,7 +38,7 @@ export function Lanes({ people, picked, hot, filter, onFilter }: { people: P[]; 
           f.tx = tx;
           f.ty = Math.min(ty, h - size);
           if (snap) { f.x = tx; f.y = f.ty; }
-          f.band = p.state === "accepted" ? "#0b7a48" : undefined;
+          f.band = p.state === "accepted" ? ink("green") : undefined;
           live.add(p.id);
           list.push(f);
         }),
@@ -52,7 +53,7 @@ export function Lanes({ people, picked, hot, filter, onFilter }: { people: P[]; 
         else step(list, Math.min(0.05, (t - last) / 1000), size);
         last = t;
         c.clearRect(0, 0, w, h);
-        c.fillStyle = "#1c1626";
+        c.fillStyle = ink("ink");
         for (let i = 1; i < LANES.length; i++) c.fillRect(Math.round(i * lane), 0, 1, h);
         for (const f of list) drawFigure(c, f, size);
         for (const p of people) {
@@ -60,7 +61,7 @@ export function Lanes({ people, picked, hot, filter, onFilter }: { people: P[]; 
           if (!f) continue;
           if (p.id === hot) mark(c, f, size, p.name, w);
           else if (picked.has(p.id)) {
-            c.strokeStyle = "#2438d6";
+            c.strokeStyle = ink("blue");
             c.lineWidth = 2;
             c.beginPath();
             c.arc(f.x, f.y, size * 1.2, 0, 7);

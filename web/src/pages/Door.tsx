@@ -1,8 +1,9 @@
 // The live door: the same crowd as the front page, driven by this event's real data.
+import { ink } from "../lib/ink";
 import { useEffect, useRef } from "react";
 import { clock, useLoad } from "../lib/api";
 import { drawFigure, figure, fit, rand, reducedMotion, step, type Figure } from "../lib/crowd";
-import { Gate } from "../ui";
+import { Gate, Empty } from "../ui";
 import type { TabProps } from "./Event";
 
 type P = { id: string; name: string; state: string; rsvp: string; inAt: number };
@@ -28,7 +29,7 @@ export default function Door({ base }: TabProps) {
           <div className="builder">
             <div>
               <h2>Just walked in</h2>
-              {recent.length === 0 ? <p className="empty">Nobody yet.</p> : <ul className="rows tight">{recent.map((p) => <li key={p.id} className="row"><b>{p.name}</b><span className="num">{clock(p.inAt)}</span></li>)}</ul>}
+              {recent.length === 0 ? <Empty>Nobody yet.</Empty> : <ul className="rows tight">{recent.map((p) => <li key={p.id} className="row"><b>{p.name}</b><span className="num">{clock(p.inAt)}</span></li>)}</ul>}
             </div>
             <div>
               <h2>Report</h2>
@@ -74,7 +75,7 @@ function Crowd({ people }: { people: P[] }) {
         f.tx = through ? w * 0.52 : tx;
         f.ty = through ? h * 0.5 : ty;
         f.faded = p.state !== "accepted" && !p.inAt;
-        f.band = p.inAt ? "#12a866" : p.rsvp === "yes" ? "#ffc629" : undefined;
+        f.band = p.inAt ? ink("green") : p.rsvp === "yes" ? ink("amber") : undefined;
         return f;
       });
       return { list, size };
@@ -86,11 +87,11 @@ function Crowd({ people }: { people: P[] }) {
       else step(list, Math.min(0.05, (t - last) / 1000), size);
       last = t;
       c.clearRect(0, 0, w, h);
-      c.fillStyle = "#ffc629";
+      c.fillStyle = ink("brand");
       c.fillRect(w * 0.54, 0, w * 0.46, h); // the hall
       c.fillStyle = "#ffffff";
       c.fillRect(w * 0.515, h * 0.36, w * 0.012, h * 0.28); // tube light over the door
-      c.fillStyle = "#1c1626";
+      c.fillStyle = ink("ink");
       c.fillRect(w * 0.52, 0, 3, h * 0.36);
       c.fillRect(w * 0.52, h * 0.64, 3, h * 0.36);
       for (const f of list) drawFigure(c, f, size);

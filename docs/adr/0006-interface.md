@@ -3,7 +3,7 @@
 Status: accepted.
 
 - Idea: the home page draws the whole event in one line: sign-ups run in, become a ticket (a real QR code that changes), and people walk to seats. Every person is still seen from above, in the same marks the responses table and the Door tab use.
-- One loud colour, marigold, with ink. Blue is "you" and the next action; red and green are only verdicts. Type: Tiro Devanagari Hindi and Mukta, which set Hindi and Latin names alike, and Martian Mono for labels. Self-hosted.
+- One loud colour, mint, with ink. Every colour is a variable in `web/src/theme.css`; canvas drawings read the same variables. Blue is "you" and the next action; red and green are only verdicts. Type: Tiro Devanagari Hindi and Mukta, which set Hindi and Latin names alike, and Martian Mono for labels. Self-hosted.
 - Canvas 2D, not three.js: a top view of a few hundred figures needs no 3D, and it runs on cheap phones.
 - No animation library. The first version pinned a crowd to the scroll; it hid the product behind the effect and was removed. Reduced motion gets one still frame.
 - The scanner judges tickets on the phone, so it needs HTTPS (WebCrypto and camera).

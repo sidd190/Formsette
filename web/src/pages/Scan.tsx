@@ -1,4 +1,5 @@
 // The door. Used one-handed, in bad light, by someone tired: huge verdict, colour and shape and sound.
+import { Empty } from "../ui";
 import jsQR from "jsqr";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "wouter";
@@ -132,7 +133,7 @@ export default function Scan({ org, id }: { org: string; id: string }) {
   };
 
   if (!roster)
-    return <main className="scan"><p className="empty">{auth ? (online ? "Fetching the list" : "Connect once to download the list. After that the gate works offline.") : <><Link href="/login">Sign in</Link> with an account that may run this gate.</>}</p></main>;
+    return <main className="scan"><Empty>{auth ? (online ? "Fetching the list" : "Connect once to download the list. After that the gate works offline.") : <><Link href="/login">Sign in</Link> with an account that may run this gate.</>}</Empty></main>;
 
   const inside = roster.people.filter((p) => p.inAt).length;
   return (
@@ -218,7 +219,7 @@ function Camera({ onCode, paused }: { onCode: (c: string) => void; paused: boole
     })();
     return () => { stopped = true; clearTimeout(timer); stream?.getTracks().forEach((t) => t.stop()); };
   }, []);
-  if (failed) return <p className="empty">{failed}</p>;
+  if (failed) return <Empty>{failed}</Empty>;
   return (
     <div className="camera">
       <video ref={video} playsInline muted aria-label="Camera: point at a ticket" />
@@ -237,7 +238,7 @@ function Find({ people, pick }: { people: Person[]; pick: (p: Person) => void })
       <ul>
         {hits.map((p) => <li key={p.id}><button onClick={() => pick(p)}><b>{p.name}</b><span>{p.enrollment} {p.inAt ? `in ${clock(p.inAt)}` : p.state !== "accepted" ? p.state : ""}</span></button></li>)}
       </ul>
-      {needle && hits.length === 0 && <p className="empty">Nobody by that name.</p>}
+      {needle && hits.length === 0 && <Empty>Nobody by that name.</Empty>}
     </div>
   );
 }

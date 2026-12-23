@@ -1,7 +1,7 @@
 import { lazy, Suspense } from "react";
 import { Link } from "wouter";
 import { useLoad, when } from "../lib/api";
-import { Gate } from "../ui";
+import { Gate, Loading } from "../ui";
 import { Top } from "./Top";
 
 const Builder = lazy(() => import("./Builder"));
@@ -54,8 +54,8 @@ export default function EventPage({ org, id, tab }: { org: string; id: string; t
               <nav className="tabs" aria-label="Event">
                 {tabs.map((t) => <Link key={t[0]} href={`/app/o/${org}/e/${id}/${t[0]}`} aria-current={t === current ? "page" : undefined}>{t[1]}</Link>)}
               </nav>
-              <Suspense fallback={<p className="empty">Loading</p>}>
-                {Body && <Body base={base} org={org} event={ev.data} role={role} reload={ev.reload} />}
+              <Suspense fallback={<Loading />}>
+                {Body && <div className="tab-body" key={current[0]}><Body base={base} org={org} event={ev.data} role={role} reload={ev.reload} /></div>}
               </Suspense>
             </>
           )}

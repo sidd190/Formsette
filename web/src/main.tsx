@@ -7,7 +7,7 @@ import "./theme.css";
 import { lazy, StrictMode, Suspense } from "react";
 import { createRoot } from "react-dom/client";
 import { Route, Switch, Link } from "wouter";
-import { Toaster } from "./ui";
+import { Toaster, Empty, Loading } from "./ui";
 
 const Landing = lazy(() => import("./pages/Landing"));
 const Login = lazy(() => import("./pages/Login"));
@@ -23,7 +23,7 @@ const ApiDocs = lazy(() => import("./pages/ApiDocs"));
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <Toaster>
-      <Suspense fallback={<p className="empty" aria-busy="true">Loading</p>}>
+      <Suspense fallback={<Loading />}>
         <Switch>
           <Route path="/" component={Landing} />
           <Route path="/login" component={Login} />
@@ -36,7 +36,7 @@ createRoot(document.getElementById("root")!).render(
           <Route path="/e/:slug">{(p) => <Public slug={p.slug} />}</Route>
           <Route path="/r" component={Mine} />
           <Route path="/api-docs" component={ApiDocs} />
-          <Route><p className="empty">There is no page here. <Link href="/">Start over</Link>.</p></Route>
+          <Route><main className="night-page"><Link href="/" className="wordmark">Formsette</Link><Empty>There is no page here. <Link href="/">Start over</Link>.</Empty></main></Route>
         </Switch>
       </Suspense>
     </Toaster>

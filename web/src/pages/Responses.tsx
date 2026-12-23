@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { api, useLoad, when } from "../lib/api";
 import { answerText, type Form } from "../lib/form";
-import { Gate, Labeled, STATE_WORD, Tag, useAct } from "../ui";
+import { Gate, Labeled, STATE_WORD, Tag, useAct, Empty } from "../ui";
 import type { TabProps } from "./Event";
 import { Lanes } from "../Lanes";
 import { PersonMark } from "../PersonMark";
@@ -61,7 +61,7 @@ export default function Responses({ base, event, role }: TabProps) {
         )}
       </div>
       {shown.length === 0 ? (
-        <p className="empty">{all?.length ? "Nothing matches these filters." : "No responses yet. Share the public page or its QR poster."}</p>
+        <Empty>{all?.length ? "Nothing matches these filters." : "No responses yet. Share the public page or its QR poster."}</Empty>
       ) : (
         <div className="table-wrap" role="region" aria-label="Table" tabIndex={0}>
           <table>
@@ -76,7 +76,7 @@ export default function Responses({ base, event, role }: TabProps) {
                 <tr key={r.id} data-on={r.id === openID} data-picked={picked.has(r.id)} onMouseEnter={() => setHot(r.id)} onMouseLeave={() => setHot("")} onFocus={() => setHot(r.id)}>
                   <td><input type="checkbox" aria-label={`Select ${r.name}`} checked={picked.has(r.id)} onChange={(e) => { const n = new Set(picked); if (e.target.checked) n.add(r.id); else n.delete(r.id); setPicked(n); }} /></td>
                   <td className="who-cell">
-                    <span key={r.state} className="hop"><PersonMark id={r.id} band={r.state === "accepted" ? "#0b7a48" : undefined} /></span>
+                    <span key={r.state} className="hop"><PersonMark id={r.id} band={r.state === "accepted" ? "var(--green)" : undefined} /></span>
                     <button className="who-btn" onClick={() => setOpen(r.id)}>{r.name}</button>
                     <small>{r.enrollment || r.email}{r.duplicates.length > 0 && <em className="dup"> same {r.duplicates.join(", ")}</em>}{r.walkIn && " walk-in"}</small>
                   </td>

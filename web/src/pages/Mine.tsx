@@ -4,7 +4,7 @@ import { api, clock, useLoad, when } from "../lib/api";
 import { FormFields } from "../FormFields";
 import { answerText, type Answers } from "../lib/form";
 import { STEP, ticketCode } from "../lib/ticket";
-import { Labeled, STATE_WORD, useAct } from "../ui";
+import { Labeled, STATE_WORD, useAct, Empty, Loading } from "../ui";
 import { Banner } from "./Public";
 import { Wristband } from "../Wristband";
 
@@ -23,8 +23,8 @@ export default function Mine() {
   // The ticket must open in a basement with no signal.
   const d = me.data || (me.error?.status === 0 && cached?.ticket ? cached : undefined);
 
-  if (!token || (me.error && !d)) return <main className="night-page"><p className="empty">{me.error?.message || "Open the link from your confirmation mail."}</p></main>;
-  if (!d) return <p className="empty" aria-busy="true">Loading</p>;
+  if (!token || (me.error && !d)) return <main className="night-page"><Empty>{me.error?.message || "Open the link from your confirmation mail."}</Empty></main>;
+  if (!d) return <Loading />;
   const ev = d.event;
   const post = (path: string, body: unknown, done?: string) => run(async () => { await api("POST", path, body, token); await me.reload(); }, done);
   const download = () => run(async () => {
@@ -130,7 +130,7 @@ function Edit({ d, token, done }: { d: any; token: string; done: () => void }) {
       done();
     }, "Saved");
   };
-  if (!form.data) return <p className="empty">Loading</p>;
+  if (!form.data) return <Loading />;
   return (
     <form onSubmit={save}>
       <Labeled label="Your name" error={errors.name}>{(id) => <input id={id} value={v.name} onChange={(e) => setV({ ...v, name: e.target.value })} />}</Labeled>

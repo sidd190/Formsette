@@ -1,4 +1,5 @@
 import { Link } from "wouter";
+import { Dissolve } from "../Dissolve";
 import { Flow } from "../Flow";
 import { Halftone } from "../Halftone";
 import { STAGES } from "../lib/journey";
@@ -26,6 +27,7 @@ export default function Landing() {
         </div>
         <Flow />
       </div>
+      <Dissolve />
       <main>
         <section id="steps" className="steps">
           <h2>One evening, eight steps</h2>
@@ -68,7 +70,12 @@ docker exec CONTAINER formsette admin you@example.edu`}</code></pre>
           </div>
         </section>
       </main>
-      <footer className="foot">Formsette is free software, AGPL-3.0.</footer>
+      <Dissolve up />
+      <footer className="land-foot">
+        <span className="wordmark">Formsette</span>
+        <nav aria-label="Footer"><a href="#steps">How it goes</a><a href="#run">Run it</a><Link href="/api-docs">REST API</Link><Link href="/login">Organizer sign in</Link></nav>
+        <p>Free software, AGPL-3.0.</p>
+      </footer>
     </div>
   );
 }

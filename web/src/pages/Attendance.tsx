@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { api, clock, useLoad } from "../lib/api";
-import { Dialog, Gate, Labeled, useAct } from "../ui";
+import { Dialog, Gate, Labeled, useAct, Empty } from "../ui";
 import type { TabProps } from "./Event";
 
 export default function Attendance({ base, org, event }: TabProps) {
@@ -27,7 +27,7 @@ export default function Attendance({ base, org, event }: TabProps) {
         <a className="btn plain" href={`/api${base}/export?scope=responses&format=xlsx`}>All responses, XLSX</a>
       </div>
       <p className="hint">Choose the export columns under Settings. Check them against the format your college asks for.</p>
-      {shown.length === 0 ? <p className="empty">Nobody to show. People appear here once they are confirmed or checked in.</p> : (
+      {shown.length === 0 ? <Empty>Nobody to show. People appear here once they are confirmed or checked in.</Empty> : (
         <div className="table-wrap" role="region" aria-label="Table" tabIndex={0}><table>
           <thead><tr><th>Person</th><th>In</th><th>Out</th><th>Gate</th><th>Counts</th><th></th></tr></thead>
           <tbody>{shown.map((a) => (
