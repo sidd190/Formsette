@@ -164,7 +164,7 @@ dialog::backdrop { background: rgba(16,20,27,.7); }
 /* The door scanner */
 .scan { position: fixed; inset: 0; display: flex; flex-direction: column; background: var(--night); color: var(--tube); }
 .scan header { display: flex; align-items: center; gap: .6rem; padding: .3rem .6rem; }
-.scan header b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 700 1.5rem var(--display); }
+.scan header b { flex: 1; min-width: 0; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; font: 700 1.35rem/1 var(--display); }
 .net { font-weight: 600; background: #7a3b00; padding: 0 .5rem; border-radius: 2px; white-space: nowrap; }
 .net[data-on="true"] { background: var(--green); }
 .stage { flex: 1; min-height: 0; overflow-y: auto; }
@@ -237,3 +237,6 @@ dialog::backdrop { background: rgba(16,20,27,.7); }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
 .page > .wordmark { color: var(--blue) !important; }
 @media (max-width: 480px) { .signsheet { padding: .5rem; } .signsheet td, .signsheet th { padding: .2rem; font-size: .85rem; white-space: normal; overflow-wrap: anywhere; } }
+.poster .flex-banner p { margin-inline: 0; }
+.landing:has(.stages-still) .hero { min-height: 0; }
+@media (max-width: 700px) { .run { padding-left: 1rem; } }

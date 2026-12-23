@@ -62,7 +62,7 @@ function Crowd({ people }: { people: P[] }) {
     const still = reducedMotion();
     const layout = () => {
       const { w, h } = view;
-      const size = Math.max(4, Math.min(11, Math.sqrt((w * h) / (data.current.length + 1)) / 3.6));
+      const size = Math.max(4, Math.min(20, Math.sqrt((w * h) / (data.current.length + 1)) / 3.6));
       const list = data.current.map((p) => {
         const rx = rand(p.id, 5), ry = rand(p.id, 6);
         let f = figs.get(p.id);
@@ -96,7 +96,8 @@ function Crowd({ people }: { people: P[] }) {
       for (const f of list) drawFigure(c, f, size);
       raf = requestAnimationFrame(draw);
     };
-    const resize = new ResizeObserver(() => (view = fit(canvas)));
+    // A new size means new places; walking there from off screen would look empty.
+    const resize = new ResizeObserver(() => { view = fit(canvas); figs.clear(); });
     resize.observe(canvas);
     raf = requestAnimationFrame(draw);
     return () => { cancelAnimationFrame(raf); resize.disconnect(); };

@@ -1,17 +1,57 @@
-Formsetta is supposed to be the FLOSS alternative for G-Forms, but extended into campus workflows.
+# Formsette
 
-## The point
+Runs a campus event from the sign-up form to the club-hours sheet: form, shortlist, messages, RSVP, QR check-in at the door, attendance and export.
 
-I don't know man, the whole system that clubs use to host events is too boring and hectic. All can use a self hosted / open source system with enhancements
-done for specific use cases.
+One Go program with the web app inside it, one SQLite file. AGPL-3.0-or-later.
 
---
+## Run it
 
-This is intentionally a little under & over engineered at the same time.
+```sh
+docker build -t formsette .
+docker run -d --name formsette -p 3300:3300 -v formsette:/data -e FORMSETTE_BASE_URL=https://events.example.edu formsette
+docker exec formsette formsette admin you@example.edu   # prints your sign-in link
+```
 
-I am hoping to add a basic architecture, system design, contribution guideline and a threat model to this.
+Put it behind a reverse proxy with HTTPS. Phones only give a web page the camera, and the code needed to check tickets, over HTTPS (or on localhost).
 
---
+| Variable | Meaning |
+|---|---|
+| `FORMSETTE_BASE_URL` | Public address, used in links |
+| `FORMSETTE_DB` | Database file |
+| `FORMSETTE_ADDR` | Listen address |
+| `FORMSETTE_SMTP_ADDR`, `_USER`, `_PASSWORD`, `_FROM` | Mail server. Without it mail waits in the queue |
+| `FORMSETTE_OIDC_ISSUER`, `_CLIENT_ID`, `_CLIENT_SECRET` | Optional single sign-on. Redirect URI: `BASE_URL/api/auth/oidc/callback` |
+| `FORMSETTE_TRUST_PROXY=1` | Take client addresses from `X-Forwarded-For`. Set it only behind your own proxy |
+| `FORMSETTE_ALLOW_PRIVATE_WEBHOOKS=1` | Let webhooks call private network addresses |
 
-Refer to this for details of dev process or open questions-
+## Back up and restore
 
+```sh
+docker exec formsette formsette backup /data/backup.db   # safe while running
+docker cp formsette:/data/backup.db .
+```
+
+To restore, stop the server, put the backup where `FORMSETTE_DB` points, delete the `-wal` and `-shm` files next to it, and start. The database holds the signing key, so links and tickets keep working. Keep backups as private as the data.
+
+## Develop
+
+Needs Go 1.26 and Node 24.
+
+```sh
+cd web && npm ci && npm run build && cd ..
+go run .                      # http://localhost:3300
+go run . admin you@example.edu
+cd web && npm run dev         # reloading front end on :3301
+```
+
+## Check
+
+```sh
+CGO_ENABLED=0 go vet . ./internal/... && CGO_ENABLED=0 go test . ./internal/...
+cd web && npm test && npm run lint && npm run build && npm run e2e
+load/run.sh                   # 10 minute door test; WINDOW=1m BURST_AT=30s for a short one
+```
+
+`npm run e2e` uses Chrome at `/run/current-system/sw/bin/google-chrome-stable`; set `CHROME` to use another.
+
+Design decisions are in `docs/adr/`. The API is described at `/api-docs` on a running server.

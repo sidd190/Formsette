@@ -53,7 +53,7 @@ export function arrange(list: Figure[], stage: number, w: number, h: number, t: 
       f.band = coming(i) ? "#ffcf00" : undefined;
       if (coming(i)) at(f, 0.25 + a * 0.7 + drift * 0.5, 0.08 + b * 0.84); else at(f, a * 0.1, b);
     } else if (stage === 4 || stage === 5) {
-      if (!coming(i)) { f.faded = true; return at(f, -0.3, b); }
+      if (!coming(i)) { f.faded = true; return at(f, -0.8, b); }
       const n = line++;
       const through = stage === 5 ? Math.floor(COUNT * 0.3) : 0;
       if (n < through) { f.band = "#12a866"; return at(f, 0.74 + a * 0.24, 0.1 + b * 0.8); }
@@ -65,7 +65,7 @@ export function arrange(list: Figure[], stage: number, w: number, h: number, t: 
     } else if (stage === 6) {
       f.faded = !coming(i);
       f.band = coming(i) ? "#12a866" : undefined;
-      if (coming(i)) grid(f, line++, narrow ? 14 : 18, 0.06, 0.04, 0.96, 1.05); else at(f, -0.3, b);
+      if (coming(i)) grid(f, line++, narrow ? 14 : 18, 0.06, 0.04, 0.96, 1.05); else at(f, -0.8, b);
     } else {
       if (!coming(i)) { f.faded = true; return at(f, 1.3, b); }
       f.band = "#12a866";

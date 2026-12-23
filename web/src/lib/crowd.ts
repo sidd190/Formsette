@@ -16,7 +16,7 @@ export const rand = (id: string, n: number) => (hash(id + ":" + n) % 1000) / 100
 
 export function figure(id: string, x: number, y: number): Figure {
   const h = hash(id);
-  return { id, x, y, tx: x, ty: y, a: rand(id, 3) * Math.PI * 2, shirt: SHIRTS[h % SHIRTS.length], hair: HAIR[(h >> 8) % HAIR.length], phase: rand(id, 1) * 6, speed: 0.75 + rand(id, 2) * 0.6 };
+  return { id, x, y, tx: x, ty: y, a: rand(id, 3) * Math.PI * 2, shirt: SHIRTS[h % SHIRTS.length], hair: HAIR[(h >>> 8) % HAIR.length], phase: rand(id, 1) * 6, speed: 0.75 + rand(id, 2) * 0.6 };
 }
 
 /** Walk every figure towards its target, keeping shoulders from overlapping. */

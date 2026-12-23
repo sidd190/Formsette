@@ -53,7 +53,9 @@ test("an event from form to sheet", async ({ page, browser }) => {
   }
   await page.setViewportSize({ width: 360, height: 740 });
   await page.waitForTimeout(2600);
-  await page.screenshot({ path: `${SHOTS}/landing-7-360.png` });
+  await page.evaluate(() => window.scrollTo(0, document.querySelectorAll<HTMLElement>(".step")[5].getBoundingClientRect().top + scrollY));
+  await page.waitForTimeout(2600);
+  await page.screenshot({ path: `${SHOTS}/landing-5-360.png` });
   await page.setViewportSize({ width: 1440, height: 900 });
 
   await page.goto("/login");
@@ -164,6 +166,9 @@ test("an event from form to sheet", async ({ page, browser }) => {
   await gate.evaluate(() => navigator.serviceWorker.ready);
   await ctx.setOffline(true);
   await gate.reload(); // the app shell and roster both have to come from the phone
+  // The camera still sees Ravi, so the offline app recognises him from its own roster.
+  await expect(verdict).toContainText("Already in", { timeout: 20000 });
+  await gate.getByRole("button", { name: "Next person" }).click();
   await gate.getByRole("button", { name: "Find by name" }).click();
   await gate.getByLabel("Name or enrollment number").fill("meena");
   await gate.getByRole("button", { name: /Meena Kumari/ }).click();

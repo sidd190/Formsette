@@ -201,7 +201,7 @@ function Camera({ onCode, paused }: { onCode: (c: string) => void; paused: boole
         await video.current!.play();
         const tick = () => {
           const v = video.current;
-          if (v && v.videoWidth && !hold.current) {
+          if (v && v.videoWidth) {
             const k = Math.min(1, 640 / v.videoWidth);
             canvas.width = v.videoWidth * k;
             canvas.height = v.videoHeight * k;
@@ -212,7 +212,8 @@ function Camera({ onCode, paused }: { onCode: (c: string) => void; paused: boole
             if (hit?.data) {
               const fresh = hit.data !== last.current.code || Date.now() - last.current.at > 3000;
               last.current = { code: hit.data, at: Date.now() };
-              if (fresh) cb.current(hit.data);
+              // Frames seen behind a verdict still count, so dismissing it does not re-read the same ticket.
+              if (fresh && !hold.current) cb.current(hit.data);
             }
           }
           timer = window.setTimeout(tick, 120);
