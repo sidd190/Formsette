@@ -33,7 +33,7 @@ test("the night: camera scan, offline gate, live door, sheet and export", async 
   await gate.screenshot({ path: `${SHOTS}/verdict-check-360.png` });
   await gate.getByRole("button", { name: "ID matches, let in" }).click();
   await gate.getByRole("button", { name: "Next person" }).click();
-  await expect(gate.getByText("Synced")).toBeVisible();
+  await expect(gate.getByText("Synced", { exact: true })).toBeVisible();
 
   await gate.evaluate(() => navigator.serviceWorker.ready);
   await ctx.setOffline(true);
