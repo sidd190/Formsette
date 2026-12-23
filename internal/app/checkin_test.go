@@ -159,3 +159,10 @@ func TestAttendanceRuleCorrectionAndExport(t *testing.T) {
 		t.Fatal(stats)
 	}
 }
+
+// The browser computes ticket codes too; web/src/lib/gate.test.ts holds the same vector.
+func TestTicketVector(t *testing.T) {
+	if got := ticketCode("s3cret", "EV", "REG", 7); got != "F1.EV.REG.7.RNgZlEqYc4vj7DqZ" {
+		t.Fatal(got)
+	}
+}

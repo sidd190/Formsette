@@ -1,0 +1,45 @@
+import "@fontsource/teko/500.css";
+import "@fontsource/teko/700.css";
+import "@fontsource/mukta/400.css";
+import "@fontsource/mukta/600.css";
+import "@fontsource/kalam/700.css";
+import "./theme.css";
+import { lazy, StrictMode, Suspense } from "react";
+import { createRoot } from "react-dom/client";
+import { Route, Switch, Link } from "wouter";
+import { Toaster } from "./ui";
+
+const Landing = lazy(() => import("./pages/Landing"));
+const Login = lazy(() => import("./pages/Login"));
+const Staff = lazy(() => import("./pages/Staff"));
+const EventPage = lazy(() => import("./pages/Event"));
+const Public = lazy(() => import("./pages/Public"));
+const Mine = lazy(() => import("./pages/Mine"));
+const Scan = lazy(() => import("./pages/Scan"));
+const Poster = lazy(() => import("./pages/Print").then((m) => ({ default: m.Poster })));
+const Sheet = lazy(() => import("./pages/Print").then((m) => ({ default: m.Sheet })));
+const ApiDocs = lazy(() => import("./pages/ApiDocs"));
+
+createRoot(document.getElementById("root")!).render(
+  <StrictMode>
+    <Toaster>
+      <Suspense fallback={<p className="empty" aria-busy="true">Loading</p>}>
+        <Switch>
+          <Route path="/" component={Landing} />
+          <Route path="/login" component={Login} />
+          <Route path="/app">{() => <Staff />}</Route>
+          <Route path="/app/o/:org">{(p) => <Staff org={p.org} />}</Route>
+          <Route path="/app/o/:org/e/:event/:tab?">{(p) => <EventPage org={p.org} id={p.event} tab={p.tab || "form"} />}</Route>
+          <Route path="/scan/:org/:event">{(p) => <Scan org={p.org} id={p.event} />}</Route>
+          <Route path="/print/poster/:org/:event">{(p) => <Poster org={p.org} id={p.event} />}</Route>
+          <Route path="/print/sheet/:org/:event">{(p) => <Sheet org={p.org} id={p.event} />}</Route>
+          <Route path="/e/:slug">{(p) => <Public slug={p.slug} />}</Route>
+          <Route path="/r" component={Mine} />
+          <Route path="/api-docs" component={ApiDocs} />
+          <Route><p className="empty">There is no page here. <Link href="/">Start over</Link>.</p></Route>
+        </Switch>
+      </Suspense>
+    </Toaster>
+  </StrictMode>,
+);
+if (import.meta.env.PROD && "serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js");

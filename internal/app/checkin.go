@@ -255,7 +255,7 @@ func (s *Server) walkIn(tx *sql.Tx, c *Ctx, op Op) (string, error) {
 	err = tx.QueryRow(`SELECT id,state FROM registrations WHERE event_id=?1 AND ((?2<>'' AND email=?2) OR (?3<>'' AND enrollment=?3)) ORDER BY (email=?2) DESC LIMIT 1`,
 		ev.ID, p.Email, p.Enrollment).Scan(&id, &state)
 	if errors.Is(err, sql.ErrNoRows) {
-		id = newID()
+		id = op.ID // the gate phone already refers to this person by it
 		if _, err := tx.Exec("INSERT INTO registrations(id,org_id,event_id,name,email,enrollment,phone,form_version,state,walk_in,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,'accepted',1,?,?)",
 			id, c.OrgID, ev.ID, p.Name, p.Email, p.Enrollment, p.Phone, ev.FormVersion, now(), now()); err != nil {
 			return "", err
