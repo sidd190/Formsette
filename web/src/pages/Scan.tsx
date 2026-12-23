@@ -3,6 +3,7 @@ import jsQR from "jsqr";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "wouter";
 import { api, ApiError, clock } from "../lib/api";
+import { VerdictFace } from "../Verdict";
 import { applyLocal, newOpID, readTicket, type GateEvent, type Op, type Person, type Verdict } from "../lib/gate";
 
 type Roster = { event: GateEvent; people: Person[]; skew: number; at: number };
@@ -26,13 +27,6 @@ function signal(kind: Verdict["kind"]) {
     });
   } catch { /* sound is a bonus */ }
 }
-
-const SHAPES = {
-  in: <circle cx="50" cy="50" r="46" />,
-  check: <path d="M50 4 98 92H2Z" />,
-  stop: <rect x="8" y="8" width="84" height="84" />,
-};
-const MARKS = { in: "M28 52l15 15 30-33", check: "M50 34v28M50 74v4", stop: "M32 32l36 36M68 32L32 68" };
 
 export default function Scan({ org, id }: { org: string; id: string }) {
   const base = `/orgs/${org}/events/${id}`;
@@ -169,11 +163,10 @@ export default function Scan({ org, id }: { org: string; id: string }) {
       </footer>
       {verdict && (
         <div className={"verdict " + verdict.kind} role="alertdialog" aria-label={verdict.title} aria-describedby="vd">
-          <svg viewBox="0 0 100 100" aria-hidden="true">{SHAPES[verdict.kind]}<path className="tick" d={MARKS[verdict.kind]} /></svg>
-          <h1>{verdict.title}</h1>
-          <p id="vd">{verdict.detail}</p>
-          {verdict.reg && !out && <button className="btn" onClick={() => undo(verdict.reg!)}>Undo</button>}
-          <button className="btn big" autoFocus onClick={() => setVerdict(undefined)}>Next person</button>
+          <VerdictFace kind={verdict.kind} title={verdict.title} detail={verdict.detail}>
+            {verdict.reg && !out && <button className="btn" onClick={() => undo(verdict.reg!)}>Undo</button>}
+            <button className="btn big" autoFocus onClick={() => setVerdict(undefined)}>Next person</button>
+          </VerdictFace>
         </div>
       )}
     </main>

@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link } from "wouter";
 import { drawFigure, fit, mark, reducedMotion, step } from "../lib/crowd";
 import { arrange, crowd, STAGES, YOU } from "../lib/journey";
+import { StageScreen } from "../StageScreen";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -118,7 +119,7 @@ export default function Landing() {
         </section>
         {still ? (
           <ol className="stages-still">
-            {STAGES.map(([title, text], i) => <li key={title}><Frame stage={i} /><h2>{title}</h2><p>{text}</p></li>)}
+            {STAGES.map(([title, text], i) => <li key={title}><Frame stage={i} /><h2>{title}</h2><p>{text}</p><StageScreen stage={i} /></li>)}
           </ol>
         ) : null}
         {/* The canvas is fixed behind the hero and stays pinned through the journey. */}
@@ -126,6 +127,7 @@ export default function Landing() {
           <canvas ref={canvas} className="stage-canvas" role="img" aria-label="A crowd seen from above moving through one event evening" />
           {STAGES.map(([title, text], i) => (
             <section key={title} className="step" data-on={i === stage}>
+              <StageScreen stage={i} />
               <h2>{title}</h2>
               <p>{text}</p>
             </section>
@@ -137,13 +139,21 @@ export default function Landing() {
           <p>It is not a college ERP, a payment system or a general form builder.</p>
         </section>
         <section id="run" className="run">
-          <h2>One file on a cheap server</h2>
+          <h2>Run it for your club</h2>
           <p>A single program and a SQLite database. No Redis, no queue, no cloud account. Free software under the AGPL.</p>
           <pre tabIndex={0}><code>{`docker build -t formsette .
 docker run -p 3300:3300 -v formsette:/data \\
   -e FORMSETTE_BASE_URL=https://events.example.edu formsette
 docker exec CONTAINER formsette admin you@example.edu`}</code></pre>
-          <p>The last command prints your sign-in link. <Link href="/api-docs">REST API</Link> and webhooks are included.</p>
+          <p>The last command prints your sign-in link. Then:</p>
+          <ol>
+            <li>Create your organization and add your team by email.</li>
+            <li>Build the form, set seats and a deadline, publish.</li>
+            <li>Print the QR poster. Sign-ups start arriving.</li>
+            <li>On the night, open the scanner on two phones before the doors do.</li>
+          </ol>
+          <p>Put HTTPS in front: phones only give a web page the camera over a secure address. <Link href="/api-docs">REST API</Link> and webhooks are included.</p>
+          <Link href="/login" className="btn">Organizer sign in</Link>
         </section>
       </main>
       <footer className="foot">Formsette is free software, AGPL-3.0.</footer>

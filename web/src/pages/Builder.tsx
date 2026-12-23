@@ -9,12 +9,14 @@ import { TEMPLATES } from "../lib/templates";
 import { Check, Labeled, useAct, useSay } from "../ui";
 import type { TabProps } from "./Event";
 
+type SaveState = "saved" | "editing" | "saving" | "failed";
+const SAVE_WORD: Record<SaveState, string> = { saved: "Draft saved", editing: "Unsaved changes", saving: "Saving", failed: "Not saved" };
 const uid = () => "f" + Math.random().toString(36).slice(2, 9);
 const HAS_OPTIONS = ["choice", "multi", "dropdown"];
 
 export default function Builder({ base, org, event, reload }: TabProps) {
   const [form, setForm] = useState<Form>(event.draft);
-  const [saved, setSaved] = useState("Saved");
+  const [saved, setSaved] = useState<SaveState>("saved");
   const [open, setOpen] = useState("");
   const [answers, setAnswers] = useState<Answers>({});
   const { run, busy } = useAct();
@@ -26,17 +28,18 @@ export default function Builder({ base, org, event, reload }: TabProps) {
 
   const change = (f: Form) => {
     dirty.current = true;
-    setSaved("Unsaved");
+    setSaved("editing");
     setForm(f);
   };
   // Saves run one after another so an older draft never lands on a newer one.
   const flush = () => {
     if (!dirty.current) return chain.current;
     dirty.current = false;
+    setSaved("saving");
     chain.current = chain.current.then(() =>
       api("PUT", base + "/draft", latest.current).then(
-        () => setSaved(dirty.current ? "Unsaved" : "Saved"),
-        (e) => { dirty.current = true; setSaved("Not saved"); say(e.message); },
+        () => setSaved(dirty.current ? "editing" : "saved"),
+        (e) => { dirty.current = true; setSaved("failed"); say(e.message); },
       ),
     );
     return chain.current;
@@ -73,7 +76,8 @@ export default function Builder({ base, org, event, reload }: TabProps) {
     <div className="builder">
       <div>
         <div className="bar">
-          <span className="hint" role="status">{saved}</span>
+          <span className="save" role="status" data-state={saved}><i aria-hidden="true" />{SAVE_WORD[saved]}</span>
+          {saved === "failed" && <button className="btn" onClick={() => void flush()}>Try again</button>}
           <button className="btn go" disabled={busy} onClick={() => run(async () => { await flush(); await api("POST", base + "/publish-form"); reload(); }, "The form is live")}>Publish form</button>
         </div>
         <p className="hint">Name, email, enrollment number and phone are always asked. Add the rest here. Published version: {event.formVersion}. Changes stay private until you publish.</p>

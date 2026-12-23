@@ -3,9 +3,13 @@ import { api, useLoad, when } from "../lib/api";
 import { answerText, type Form } from "../lib/form";
 import { Gate, Labeled, STATE_WORD, Tag, useAct } from "../ui";
 import type { TabProps } from "./Event";
+import { Lanes } from "../Lanes";
+import { PersonMark } from "../PersonMark";
 
 export type Resp = { id: string; name: string; email: string; enrollment: string; phone: string; state: string; rsvp: string; walkIn: boolean; version: number; answers: Record<string, any>; createdAt: number; score: number | null; reviews: number; myRecommend: string; duplicates: string[] };
 type List = { responses: Resp[]; forms: Record<string, Form>; blind: boolean };
+
+const NONE: Resp[] = [];
 
 export default function Responses({ base, event, role }: TabProps) {
   const list = useLoad<List>(base + "/responses");
@@ -15,6 +19,7 @@ export default function Responses({ base, event, role }: TabProps) {
   const [sort, setSort] = useState("time");
   const [picked, setPicked] = useState<Set<string>>(new Set());
   const [openID, setOpen] = useState("");
+  const [hot, setHot] = useState("");
   const { run, busy } = useAct();
   const all = list.data?.responses;
   const shown = useMemo(() => {
@@ -46,12 +51,15 @@ export default function Responses({ base, event, role }: TabProps) {
         <Labeled label="Order">{(id) => <select id={id} value={sort} onChange={(e) => setSort(e.target.value)}><option value="time">Oldest first</option><option value="score">Best score</option><option value="name">Name</option></select>}</Labeled>
       </div>
       {list.data?.blind && <p className="note">Blind review is on. Names and contacts are hidden.</p>}
-      {chosen.length > 0 && (
-        <div className="bulk" role="toolbar" aria-label="Actions for selected">
-          <b>{chosen.length} selected</b>
-          {targets.map((t) => <button key={t} className="btn" disabled={busy} onClick={() => move(t)}>{STATE_WORD[t]}</button>)}
-        </div>
-      )}
+      <div className="board">
+        <Lanes people={all || NONE} picked={picked} hot={hot} filter={state} onFilter={setState} />
+        {chosen.length > 0 && (
+          <div className="bulk" role="toolbar" aria-label="Actions for selected">
+            <b>{chosen.length} selected</b>
+            {targets.map((t) => <button key={t} className="btn" disabled={busy} onClick={() => move(t)}>{STATE_WORD[t]}</button>)}
+          </div>
+        )}
+      </div>
       {shown.length === 0 ? (
         <p className="empty">{all?.length ? "Nothing matches these filters." : "No responses yet. Share the public page or its QR poster."}</p>
       ) : (
@@ -65,9 +73,10 @@ export default function Responses({ base, event, role }: TabProps) {
             </thead>
             <tbody>
               {shown.map((r) => (
-                <tr key={r.id} data-on={r.id === openID}>
+                <tr key={r.id} data-on={r.id === openID} data-picked={picked.has(r.id)} onMouseEnter={() => setHot(r.id)} onMouseLeave={() => setHot("")} onFocus={() => setHot(r.id)}>
                   <td><input type="checkbox" aria-label={`Select ${r.name}`} checked={picked.has(r.id)} onChange={(e) => { const n = new Set(picked); if (e.target.checked) n.add(r.id); else n.delete(r.id); setPicked(n); }} /></td>
-                  <td>
+                  <td className="who-cell">
+                    <span key={r.state} className="hop"><PersonMark id={r.id} band={r.state === "accepted" ? "#0b7a48" : undefined} /></span>
                     <button className="who-btn" onClick={() => setOpen(r.id)}>{r.name}</button>
                     <small>{r.enrollment || r.email}{r.duplicates.length > 0 && <em className="dup"> same {r.duplicates.join(", ")}</em>}{r.walkIn && " walk-in"}</small>
                   </td>

@@ -1,5 +1,5 @@
-import "@fontsource/teko/500.css";
-import "@fontsource/teko/700.css";
+import "@fontsource/khand/500.css";
+import "@fontsource/khand/700.css";
 import "@fontsource/mukta/400.css";
 import "@fontsource/mukta/600.css";
 import "@fontsource/kalam/700.css";

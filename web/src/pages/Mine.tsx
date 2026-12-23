@@ -6,6 +6,7 @@ import { answerText, type Answers } from "../lib/form";
 import { STEP, ticketCode } from "../lib/ticket";
 import { Labeled, STATE_WORD, useAct } from "../ui";
 import { Banner } from "./Public";
+import { Wristband } from "../Wristband";
 
 export default function Mine() {
   // The link token stays in the fragment and in this tab; it never reaches server logs.
@@ -25,7 +26,7 @@ export default function Mine() {
   if (!token || (me.error && !d)) return <main className="night-page"><p className="empty">{me.error?.message || "Open the link from your confirmation mail."}</p></main>;
   if (!d) return <p className="empty" aria-busy="true">Loading</p>;
   const ev = d.event;
-  const post = (path: string, body: unknown, done: string) => run(async () => { await api("POST", path, body, token); await me.reload(); }, done);
+  const post = (path: string, body: unknown, done?: string) => run(async () => { await api("POST", path, body, token); await me.reload(); }, done);
   const download = () => run(async () => {
     const data = await api("GET", "/r/export", undefined, token);
     const a = document.createElement("a");
@@ -51,8 +52,9 @@ export default function Mine() {
         {ev.rsvp && d.state === "accepted" && (
           <div className="rsvp">
             <h2>Are you coming?</h2>
-            <button className="btn" aria-pressed={d.rsvp === "yes"} disabled={busy} onClick={() => post("/r/rsvp", { rsvp: "yes" }, "See you there")}>Yes, I am coming</button>
-            <button className="btn" aria-pressed={d.rsvp === "no"} disabled={busy} onClick={() => post("/r/rsvp", { rsvp: "no" }, "Noted")}>I cannot come</button>
+            <button className="btn" aria-pressed={d.rsvp === "yes"} disabled={busy} onClick={() => post("/r/rsvp", { rsvp: "yes" })}>Yes, I am coming</button>
+            <button className="btn" aria-pressed={d.rsvp === "no"} disabled={busy} onClick={() => post("/r/rsvp", { rsvp: "no" })}>I cannot come</button>
+            <p className="hint" role="status">{d.rsvp === "yes" ? "See you there. You can change this." : d.rsvp === "no" ? "Noted. You can change this." : ""}</p>
           </div>
         )}
         {editing ? <Edit d={d} token={token} done={() => { setEditing(false); me.reload(); }} /> : (
@@ -101,16 +103,11 @@ function Ticket({ event, reg, name, enrollment, ticket, rotating }: { event: str
     return () => { alive = false; clearInterval(t); };
   }, [fixed, ticket.secret, ticket.fixed, event, reg, skew]);
   return (
-    <div className="wristband">
-      {img && <img src={img} alt="Your ticket QR code" />}
-      <div>
-        <b>{name}</b>
-        <span>{enrollment}</span>
-        {!fixed && <span className="timer"><i style={{ width: `${(left / STEP) * 100}%` }} />new code in {left}s</span>}
+    <Wristband img={img} name={name} sub={enrollment}>
+        {!fixed && <span className="timer"><i style={{ transform: `scaleX(${left / STEP})` }} />new code in {left}s</span>}
         {fixed && rotating && <span>Fixed code: the gate will ask for your college ID.</span>}
         {rotating && !!crypto.subtle && <button className="btn plain" onClick={() => setFixed(!fixed)}>{fixed ? "Show the live code" : "Code to print or save"}</button>}
-      </div>
-    </div>
+    </Wristband>
   );
 }
 

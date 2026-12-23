@@ -3,12 +3,8 @@ import { api, useLoad, when } from "../lib/api";
 import { Check, Gate, Labeled, STATE_WORD, useAct, useSay } from "../ui";
 import type { TabProps } from "./Event";
 import type { Resp } from "./Responses";
+import { STARTERS } from "../lib/messages";
 
-const STARTERS = [
-  { name: "You are selected", subject: "You are in: {{event}}", body: "Hi {{name}},\n\nYou have a place at {{event}} on {{date}}, {{venue}}.\n\nYour ticket, and a button to say whether you are coming:\n{{link}}" },
-  { name: "Reminder", subject: "Tomorrow: {{event}}", body: "Hi {{name}},\n\n{{event}} is on {{date}} at {{venue}}. Carry your college ID. Your ticket:\n{{link}}" },
-  { name: "Not this time", subject: "About {{event}}", body: "Hi {{name}},\n\nWe could not offer you a place at {{event}} this time. Thank you for applying." },
-];
 
 export const waNumber = (phone: string) => {
   const d = phone.replace(/\D/g, "");

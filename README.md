@@ -55,3 +55,14 @@ load/run.sh                   # 10 minute door test; WINDOW=1m BURST_AT=30s for 
 `npm run e2e` uses Chrome at `/run/current-system/sw/bin/google-chrome-stable`; set `CHROME` to use another.
 
 Design decisions are in `docs/adr/`. The API is described at `/api-docs` on a running server.
+
+## The official club-hours template
+
+The XLSX export is a plain sheet: one heading row, then one row per person. When the college's official template arrives:
+
+1. **Only the columns differ.** No code. Set headings and order under Event, Settings, "Export and sheet" (stored as `settings.columns` and `settings.sheetTitle`; "Use as default for new events" copies them on).
+2. **It needs a value we do not fill yet** (department, semester, roll format). Add the key in `cell()` in `internal/app/export.go`, and the same key in `KEYS` in `web/src/pages/Settings.tsx`. A form question is already available as `answer:<question id>`.
+3. **It has a fixed header block, merged cells, borders or signature lines.** `writeXLSX()` in `internal/app/export.go` writes none of these. Replace it, for the attendance scope only, with one that fills the official file: `table()` already returns the rows. Keep `safeCell` and the CSV path as they are.
+4. **The printed sheet must match too.** It is `Sheet` in `web/src/pages/Print.tsx`.
+
+Where the defaults live: `defaultColumns` in `export.go` and `DEFAULT_COLUMNS` in `Settings.tsx`. Change both together.

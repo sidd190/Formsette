@@ -49,6 +49,7 @@ export default function Public({ slug }: { slug: string }) {
       for (const [id, f] of Object.entries(files)) if (f) body.append(id, f);
     }
     try {
+      say("");
       const res = await api("POST", `/public/events/${slug}/register`, body);
       localStorage.removeItem(draftKey);
       setDone(res);

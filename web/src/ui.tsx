@@ -16,7 +16,7 @@ export function Toaster({ children }: { children: ReactNode }) {
   return (
     <Say.Provider value={say}>
       {children}
-      <div className="toast" role="status" data-on={!!msg}>{msg}</div>
+      <div className="toast" role="status" data-on={!!msg} onClick={() => setMsg("")}>{msg}</div>
     </Say.Provider>
   );
 }
@@ -27,6 +27,7 @@ export function useAct() {
   const [busy, setBusy] = useState(false);
   const run = async (fn: () => Promise<unknown>, done?: string) => {
     setBusy(true);
+    say(""); // a result belongs to this attempt, not the last one
     try {
       await fn();
       if (done) say(done);

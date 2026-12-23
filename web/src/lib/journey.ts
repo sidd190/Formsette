@@ -25,7 +25,7 @@ export function crowd(w: number, h: number): Figure[] {
 }
 
 const chosen = (i: number) => i === YOU || rand("p" + i, 9) < 0.7;
-const coming = (i: number) => i === YOU || (chosen(i) && rand("p" + i, 10) < 0.85);
+export const coming = (i: number) => i === YOU || (chosen(i) && rand("p" + i, 10) < 0.85);
 
 /** The figure size that lets the crowd fit the stage. */
 export const figureSize = (w: number, h: number) => Math.max(4.5, Math.min(12, Math.sqrt(w * h) / 68));
