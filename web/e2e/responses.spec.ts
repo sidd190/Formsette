@@ -16,7 +16,7 @@ test("an organizer scores, confirms and writes to people", async ({ page }) => {
   await page.getByLabel("Select Ravi Menon").check();
   await page.getByRole("toolbar").getByRole("button", { name: "Shortlisted" }).click();
   await expect(lane("Shortlisted")).toHaveText("1");
-  await page.getByLabel("Select all shown").check();
+  await page.getByLabel("Select all matching").check();
   await page.getByRole("toolbar").getByRole("button", { name: "Confirmed" }).click();
   await expect(lane("Confirmed")).toHaveText("3");
   await expect(page.locator("tbody .tag.accepted")).toHaveCount(3);

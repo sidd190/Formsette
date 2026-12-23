@@ -48,7 +48,8 @@ export function Lanes({ people, picked, hot, filter, onFilter }: { people: P[]; 
       let last = began;
       const draw = (t: number) => {
         // Settle after a moment even if shoulders are still nudging each other.
-        const done = reducedMotion() || t - began > 1400;
+        // Thousands of figures cannot walk smoothly on a phone: place them at once.
+        const done = reducedMotion() || list.length > 600 || t - began > 1400;
         if (done) for (const f of list) { f.x = f.tx; f.y = f.ty; }
         else step(list, Math.min(0.05, (t - last) / 1000), size);
         last = t;

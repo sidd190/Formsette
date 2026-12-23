@@ -66,7 +66,7 @@ export default function Mine() {
             <div className="actions">
               {d.editable && <button className="btn" onClick={() => setEditing(true)}>Change my answers</button>}
               <button className="btn" onClick={calendar}>Add to calendar</button>
-              {d.state !== "cancelled" && <button className="btn" disabled={busy} onClick={() => confirm("Cancel your registration? Your place goes to someone else.") && post("/r/cancel", {}, "Cancelled")}>Cancel registration</button>}
+              {d.state !== "cancelled" && d.state !== "rejected" && <button className="btn" disabled={busy} onClick={() => confirm("Cancel your registration? Your place goes to someone else.") && post("/r/cancel", {}, "Cancelled")}>Cancel registration</button>}
             </div>
             <details>
               <summary>My data</summary>

@@ -268,6 +268,80 @@ func (s *Server) handleBulkState(c *Ctx) (any, error) {
 	return map[string]int{"changed": changed, "skipped": skipped}, err
 }
 
+// handleEditResponse lets an organizer correct what a registrant entered. The email stays: their link is tied to it.
+func (s *Server) handleEditResponse(c *Ctx) (any, error) {
+	var in struct {
+		Name, Enrollment, Phone, Reason string
+		Answers                         map[string]any
+	}
+	if err := c.decode(&in); err != nil {
+		return nil, err
+	}
+	return nil, s.db.Tx(c.R.Context(), func(tx *sql.Tx) error {
+		id, _, err := regInEvent(tx, c)
+		if err != nil {
+			return err
+		}
+		reason := strings.TrimSpace(in.Reason)
+		if reason == "" || len(reason) > 300 {
+			return fail(400, "A correction needs a reason")
+		}
+		var name, email, oldAnswers string
+		var version int
+		if err := tx.QueryRow("SELECT name,email,answers,form_version FROM registrations WHERE id=?", id).Scan(&name, &email, &oldAnswers, &version); err != nil {
+			return err
+		}
+		if name == "Erased" && email == "" {
+			return fail(409, "This person's data was erased")
+		}
+		p := person{Enrollment: in.Enrollment, Phone: in.Phone}
+		if p.Name, err = checkName(in.Name, "Name"); err != nil {
+			return err
+		}
+		if err := p.checkNumbers(); err != nil {
+			return err
+		}
+		var old map[string]any
+		if err := json.Unmarshal([]byte(oldAnswers), &old); err != nil {
+			return err
+		}
+		if in.Answers == nil {
+			in.Answers = old
+		}
+		// Answers are checked against the version they were given under.
+		forms, err := formVersions(tx, c.Event.ID)
+		if err != nil {
+			return err
+		}
+		files, err := rows(tx, "SELECT field,name FROM files WHERE reg_id=?", id)
+		if err != nil {
+			return err
+		}
+		names := map[string]string{}
+		for _, f := range files {
+			names[f["field"].(string)] = f["name"].(string)
+		}
+		answers, bad := forms[version].Validate(in.Answers, names)
+		// A walk-in never answered the form: do not demand it now.
+		for q, msg := range bad {
+			if msg == requiredMsg && old[q] == nil {
+				delete(bad, q)
+			}
+		}
+		if len(bad) > 0 {
+			return &apiError{Code: 422, Msg: "Check the highlighted answers", Fields: bad}
+		}
+		b, _ := json.Marshal(answers)
+		if _, err := tx.Exec("UPDATE registrations SET name=?,enrollment=?,phone=?,answers=?,updated_at=? WHERE id=?", p.Name, p.Enrollment, p.Phone, string(b), now(), id); err != nil {
+			return err
+		}
+		if err := addHistory(tx, id, c.User.Email, "corrected", reason); err != nil {
+			return err
+		}
+		return c.audit(tx, "response.edit", id, reason)
+	})
+}
+
 func (s *Server) handleDeleteResponse(c *Ctx) (any, error) {
 	err := s.db.Tx(c.R.Context(), func(tx *sql.Tx) error {
 		id, _, err := regInEvent(tx, c)

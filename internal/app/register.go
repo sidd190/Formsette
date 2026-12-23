@@ -35,6 +35,10 @@ func (p *person) check() (err error) {
 	if p.Email, err = normEmail(p.Email); err != nil {
 		return &apiError{Code: 422, Msg: "Check the highlighted answers", Fields: map[string]string{"email": "Enter a valid email address"}}
 	}
+	return p.checkNumbers()
+}
+
+func (p *person) checkNumbers() error {
 	p.Enrollment = strings.ToUpper(strings.TrimSpace(p.Enrollment))
 	p.Phone = strings.TrimSpace(p.Phone)
 	if len(p.Enrollment) > 30 || len(p.Phone) > 20 || strings.Trim(p.Phone, "+0123456789 -()") != "" {
@@ -90,6 +94,20 @@ func readSubmission(c *Ctx, v any) ([]upload, error) {
 		out = append(out, upload{field, filepath.Base(hs[0].Filename), kind, data})
 	}
 	return out, nil
+}
+
+// handlePublicClub lists what a club has open to the public, so people can find events without a direct link.
+func (s *Server) handlePublicClub(c *Ctx) (any, error) {
+	var id, name string
+	err := s.db.R.QueryRow("SELECT id,name FROM orgs WHERE slug=?", c.R.PathValue("slug")).Scan(&id, &name)
+	if errors.Is(err, sql.ErrNoRows) {
+		return nil, errNotFound
+	} else if err != nil {
+		return nil, err
+	}
+	events, err := rows(s.db.R, `SELECT slug,title,venue,starts_at AS startsAt FROM events
+		WHERE org_id=? AND status='published' AND max(starts_at,ends_at)>? ORDER BY starts_at`, id, now()-86400)
+	return map[string]any{"name": name, "events": events}, err
 }
 
 func (s *Server) publicEvent(c *Ctx) (*Event, error) {
@@ -338,6 +356,9 @@ func (s *Server) promote(tx *sql.Tx, eventID string) error {
 			return err
 		}
 		if err := addHistory(tx, id, "system", state, "a seat opened"); err != nil {
+			return err
+		}
+		if err := queueHooks(tx, ev.OrgID, ev.ID, "registration.state", map[string]any{"registration": id, "state": state}); err != nil {
 			return err
 		}
 		if email != "" {

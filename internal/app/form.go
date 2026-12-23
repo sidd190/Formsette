@@ -11,6 +11,8 @@ import (
 	"time"
 )
 
+const requiredMsg = "This is required"
+
 type Cond struct {
 	Field string `json:"field"`
 	Op    string `json:"op"` // eq, neq, has, filled
@@ -164,7 +166,7 @@ func (f Form) Validate(in map[string]any, files map[string]string) (map[string]a
 			}
 			if len(v) == 0 {
 				if q.Required {
-					bad[q.ID] = "This is required"
+					bad[q.ID] = requiredMsg
 				}
 				continue
 			}

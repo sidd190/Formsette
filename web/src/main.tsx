@@ -14,6 +14,7 @@ const Login = lazy(() => import("./pages/Login"));
 const Staff = lazy(() => import("./pages/Staff"));
 const EventPage = lazy(() => import("./pages/Event"));
 const Public = lazy(() => import("./pages/Public"));
+const Club = lazy(() => import("./pages/Club"));
 const Mine = lazy(() => import("./pages/Mine"));
 const Scan = lazy(() => import("./pages/Scan"));
 const Poster = lazy(() => import("./pages/Print").then((m) => ({ default: m.Poster })));
@@ -34,6 +35,7 @@ createRoot(document.getElementById("root")!).render(
           <Route path="/print/poster/:org/:event">{(p) => <Poster org={p.org} id={p.event} />}</Route>
           <Route path="/print/sheet/:org/:event">{(p) => <Sheet org={p.org} id={p.event} />}</Route>
           <Route path="/e/:slug">{(p) => <Public slug={p.slug} />}</Route>
+          <Route path="/c/:slug">{(p) => <Club slug={p.slug} />}</Route>
           <Route path="/r" component={Mine} />
           <Route path="/api-docs" component={ApiDocs} />
           <Route><main className="night-page"><Link href="/" className="wordmark">Formsette</Link><Empty>There is no page here. <Link href="/">Start over</Link>.</Empty></main></Route>

@@ -71,6 +71,7 @@ function Org({ id }: { id: string }) {
       <h1>{org.data?.name}</h1>
         {edit && <button className="btn go" onClick={() => setAdding(true)}>New event</button>}
       </div>
+      {org.data && <p className="hint"><Link href={`/c/${org.data.slug}`}>Public club page</Link>: published events, to share with students.</p>}
       {events.data?.events.length === 0 && <Empty>No events yet. {edit ? "Start one and build its form." : "An organizer has to create one."}</Empty>}
       <ul className="rows">
         {events.data?.events.map((e: any) => (

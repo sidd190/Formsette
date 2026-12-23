@@ -31,6 +31,7 @@ test("the night: camera scan, offline gate, live door, sheet and export", async 
   await expect(verdict).toContainText("Check ID", { timeout: 15000 });
   await expect(verdict).toContainText("Ravi Menon");
   await gate.screenshot({ path: `${SHOTS}/verdict-check-360.png` });
+  await gate.getByRole("button", { name: "ID matches, let in" }).click();
   await gate.getByRole("button", { name: "Next person" }).click();
   await expect(gate.getByText("Synced")).toBeVisible();
 

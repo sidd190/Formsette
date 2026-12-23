@@ -5,11 +5,13 @@ import { Gate, Labeled, STATE_WORD, Tag, useAct, Empty } from "../ui";
 import type { TabProps } from "./Event";
 import { Lanes } from "../Lanes";
 import { PersonMark } from "../PersonMark";
+import { FormFields } from "../FormFields";
 
 export type Resp = { id: string; name: string; email: string; enrollment: string; phone: string; state: string; rsvp: string; walkIn: boolean; version: number; answers: Record<string, any>; createdAt: number; score: number | null; reviews: number; myRecommend: string; duplicates: string[] };
 type List = { responses: Resp[]; forms: Record<string, Form>; blind: boolean };
 
 const NONE: Resp[] = [];
+const PAGE = 200; // rows drawn at a time, so a few thousand responses stay quick
 
 export default function Responses({ base, event, role }: TabProps) {
   const list = useLoad<List>(base + "/responses");
@@ -20,6 +22,7 @@ export default function Responses({ base, event, role }: TabProps) {
   const [picked, setPicked] = useState<Set<string>>(new Set());
   const [openID, setOpen] = useState("");
   const [hot, setHot] = useState("");
+  const [limit, setLimit] = useState(PAGE);
   const { run, busy } = useAct();
   const all = list.data?.responses;
   const shown = useMemo(() => {
@@ -67,13 +70,13 @@ export default function Responses({ base, event, role }: TabProps) {
           <table>
             <thead>
               <tr>
-                <th><input type="checkbox" aria-label="Select all shown" checked={chosen.length === shown.length} onChange={(e) => setPicked(new Set(e.target.checked ? shown.map((r) => r.id) : []))} /></th>
+                <th><input type="checkbox" aria-label="Select all matching" checked={chosen.length === shown.length} onChange={(e) => setPicked(new Set(e.target.checked ? shown.map((r) => r.id) : []))} /></th>
                 <th>Person</th><th>State</th><th>Score</th><th>RSVP</th><th>Sent</th>
               </tr>
             </thead>
             <tbody>
-              {shown.map((r) => (
-                <tr key={r.id} data-on={r.id === openID} data-picked={picked.has(r.id)} onMouseEnter={() => setHot(r.id)} onMouseLeave={() => setHot("")} onFocus={() => setHot(r.id)}>
+              {shown.slice(0, limit).map((r) => (
+                <tr key={r.id} data-on={r.id === openID} data-picked={picked.has(r.id)} onMouseEnter={() => shown.length <= 600 && setHot(r.id)} onMouseLeave={() => setHot("")} onFocus={() => shown.length <= 600 && setHot(r.id)}>
                   <td><input type="checkbox" aria-label={`Select ${r.name}`} checked={picked.has(r.id)} onChange={(e) => { const n = new Set(picked); if (e.target.checked) n.add(r.id); else n.delete(r.id); setPicked(n); }} /></td>
                   <td className="who-cell">
                     <span key={r.state} className="hop"><PersonMark id={r.id} band={r.state === "accepted" ? "var(--green)" : undefined} /></span>
@@ -88,6 +91,7 @@ export default function Responses({ base, event, role }: TabProps) {
               ))}
             </tbody>
           </table>
+          {shown.length > limit && <button className="btn" onClick={() => setLimit(limit + PAGE)}>Show more ({shown.length - limit} left)</button>}
         </div>
       )}
       {open && <Detail key={open.id} base={base} r={open} form={list.data!.forms[open.version]} rubric={event.settings.rubric || []} role={role} onClose={() => setOpen("")} reload={list.reload} />}
@@ -100,6 +104,7 @@ function Detail({ base, r, form, rubric, role, onClose, reload }: { base: string
   const { run, busy } = useAct();
   const [draft, setDraft] = useState<{ scores: Record<string, number>; note: string; recommend: string }>();
   const me = useLoad("/me");
+  const [editing, setEditing] = useState(false);
   const mine = d.data?.reviews.find((v: any) => v.user_id === me.data?.user?.id);
   const review = draft || (mine ? { scores: JSON.parse(mine.scores), note: mine.note, recommend: mine.recommend } : { scores: {}, note: "", recommend: "" });
   const fields = form?.sections.flatMap((s) => s.fields) || [];
@@ -107,6 +112,7 @@ function Detail({ base, r, form, rubric, role, onClose, reload }: { base: string
     <aside className="drawer" aria-label={`Response from ${r.name}`}>
       <header><h2>{r.name}</h2><button className="btn plain" onClick={onClose}>Close</button></header>
       <p className="hint">{[r.email, r.enrollment, r.phone].filter(Boolean).join("  |  ")}</p>
+      {editing ? <Correct base={base} r={r} form={form} done={() => { setEditing(false); d.reload(); reload(); }} /> : role !== "reviewer" && <button className="btn" onClick={() => setEditing(true)}>Correct details</button>}
       <dl>
         {fields.filter((f) => r.answers[f.id] !== undefined).map((f) => (
           <div key={f.id}><dt>{f.label}</dt><dd>{f.type === "url" ? <a href={answerText(r.answers[f.id])} rel="noreferrer noopener" target="_blank">{answerText(r.answers[f.id])}</a> : answerText(r.answers[f.id])}</dd></div>
@@ -130,5 +136,26 @@ function Detail({ base, r, form, rubric, role, onClose, reload }: { base: string
       )}
       {role !== "reviewer" && <button className="btn plain danger" onClick={() => confirm(`Erase everything about ${r.name}? This cannot be undone.`) && run(async () => { await api("DELETE", `${base}/responses/${r.id}`); onClose(); await reload(); }, "Erased")}>Erase this person's data</button>}
     </aside>
+  );
+}
+
+function Correct({ base, r, form, done }: { base: string; r: Resp; form?: Form; done: () => void }) {
+  const [v, setV] = useState({ name: r.name, enrollment: r.enrollment, phone: r.phone, answers: r.answers, reason: "" });
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const { run, busy } = useAct();
+  // Uploaded files stay as they are; only typed answers can be corrected.
+  const typed = { sections: (form?.sections || []).map((s) => ({ ...s, fields: s.fields.filter((f) => f.type !== "file") })) };
+  return (
+    <form onSubmit={(e) => { e.preventDefault(); run(async () => {
+      try { await api("PUT", `${base}/responses/${r.id}`, v); } catch (err: any) { setErrors(err.fields || {}); throw err; }
+      done();
+    }, "Corrected"); }}>
+      <Labeled label="Name">{(id) => <input id={id} required value={v.name} onChange={(e) => setV({ ...v, name: e.target.value })} />}</Labeled>
+      <Labeled label="Enrollment number">{(id) => <input id={id} value={v.enrollment} onChange={(e) => setV({ ...v, enrollment: e.target.value })} />}</Labeled>
+      <Labeled label="Phone" error={errors.phone}>{(id) => <input id={id} type="tel" value={v.phone} onChange={(e) => setV({ ...v, phone: e.target.value })} />}</Labeled>
+      <FormFields form={typed} answers={v.answers} errors={errors} onAnswer={(id, x) => setV((s) => ({ ...s, answers: { ...s.answers, [id]: x } }))} />
+      <Labeled label="Reason" hint="Kept in the history and the audit log.">{(id, d) => <input id={id} aria-describedby={d} required maxLength={300} value={v.reason} onChange={(e) => setV({ ...v, reason: e.target.value })} />}</Labeled>
+      <div className="actions"><button className="btn go" disabled={busy}>Save correction</button><button type="button" className="btn plain" onClick={done}>Keep as it was</button></div>
+    </form>
   );
 }

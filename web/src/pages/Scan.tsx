@@ -63,7 +63,13 @@ export default function Scan({ org, id }: { org: string; id: string }) {
         const done = new Set(sent.map((o) => o.id));
         saveQueue(q.current.filter((o) => !done.has(o.id)));
         // A walk-in may have matched an existing registration: point Undo at it.
-        setVerdict((v) => { const hit = v && fresh.results!.find((x) => x.id === v.reg && x.reg); return hit ? { ...v!, reg: hit.reg } : v; });
+        // The server may also refuse a walk-in this phone let through.
+        setVerdict((v) => {
+          const hit = v && fresh.results!.find((x) => x.id === v.reg);
+          if (!v || !hit) return v;
+          if (!["ok", "duplicate"].includes(hit.result)) return { kind: "stop", title: "Not recorded", detail: hit.message || hit.result };
+          return hit.reg ? { ...v, reg: hit.reg } : v;
+        });
         const bad = fresh.results!.filter((x) => !["ok", "duplicate"].includes(x.result)).map((x) => `${x.name || "Unknown ticket"}: ${x.message || x.result}`);
         if (bad.length) setProblems((p) => [...bad, ...p].slice(0, 20));
       }
@@ -109,8 +115,10 @@ export default function Scan({ org, id }: { org: string; id: string }) {
       return show({ kind: "in", title: "Out", detail: id_, reg: p.id });
     }
     if (p.inAt) return show({ kind: "check", title: "Already in", detail: `${id_}. Entered ${clock(p.inAt)}${p.gate ? ` at ${p.gate}` : ""}.`, reg: p.id });
+    // Holding a saved code is not enough: nothing is recorded until the volunteer has seen the ID.
+    if (idCheck) return show({ kind: "check", title: "Check ID", detail: `Let in only if the card says ${id_}.`, ask: { kind: "in", reg: p.id, code }, who: id_ });
     act({ kind: "in", reg: p.id, code });
-    show(idCheck ? { kind: "check", title: "Check ID", detail: `Let in if the card says ${id_}. Otherwise undo.`, reg: p.id } : { kind: "in", title: "Come in", detail: id_, reg: p.id });
+    show({ kind: "in", title: "Come in", detail: id_, reg: p.id });
   };
 
   const onCode = async (code: string) => {
@@ -119,6 +127,17 @@ export default function Scan({ org, id }: { org: string; id: string }) {
     const t = await readTicket(code, r.current.event, r.current.people, now());
     if (t.problem) show(t.problem);
     else admit(t.person!, code, t.idCheck);
+  };
+
+  const walkIn = (v: Partial<Op>) => {
+    const num = v.enrollment?.trim().toUpperCase(), name = v.name!.trim().toLowerCase();
+    const no = r.current!.people.filter((p) => p.state === "rejected");
+    if (num && no.some((p) => p.enrollment === num))
+      return show({ kind: "stop", title: "Not selected", detail: `${v.name} was not selected. An organizer has to confirm them first.` });
+    if (no.some((p) => p.name.toLowerCase() === name) && !confirm(`Someone called ${v.name} was not selected. Is this a different person?`)) return;
+    const op = act({ kind: "walkin", reg: "", ...v });
+    show({ kind: "in", title: "Come in", detail: v.name!, reg: op.id });
+    setMode("scan");
   };
 
   const undo = (regID: string) => {
@@ -147,7 +166,7 @@ export default function Scan({ org, id }: { org: string; id: string }) {
       <div className="stage">
         {mode === "scan" && <Camera paused={!!verdict} onCode={onCode} />}
         {mode === "find" && <Find people={roster.people} pick={(p) => (p.state === "accepted" ? admit(p, undefined, false) : show({ kind: "stop", title: "Not selected", detail: `${p.name} is ${p.state}.` }))} />}
-        {mode === "walkin" && <WalkIn add={(v) => { const op = act({ kind: "walkin", reg: "", ...v }); show({ kind: "in", title: "Come in", detail: v.name!, reg: op.id }); setMode("scan"); }} />}
+        {mode === "walkin" && <WalkIn add={walkIn} />}
       </div>
       {problems.length > 0 && <details className="problems"><summary>{problems.length} not recorded by the server</summary><ul>{problems.map((p, i) => <li key={i}>{p}</li>)}</ul><button className="btn" onClick={() => setProblems([])}>Clear</button></details>}
       <footer>
@@ -166,7 +185,8 @@ export default function Scan({ org, id }: { org: string; id: string }) {
         <div className={"verdict " + verdict.kind} role="alertdialog" aria-label={verdict.title} aria-describedby="vd">
           <VerdictFace kind={verdict.kind} title={verdict.title} detail={verdict.detail}>
             {verdict.reg && !out && <button className="btn" onClick={() => undo(verdict.reg!)}>Undo</button>}
-            <button className="btn big" autoFocus onClick={() => setVerdict(undefined)}>Next person</button>
+            {verdict.ask && <button className="btn" onClick={() => { const { ask, who } = verdict; act(ask!); show({ kind: "in", title: "Come in", detail: who!, reg: ask!.reg }); }}>ID matches, let in</button>}
+            <button className="btn big" autoFocus onClick={() => setVerdict(undefined)}>{verdict.ask ? "Do not let in" : "Next person"}</button>
           </VerdictFace>
         </div>
       )}

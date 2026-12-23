@@ -169,7 +169,15 @@ func (s *Server) handleMineCancel(c *Ctx) (any, error) {
 		return nil, nil
 	}
 	err = s.db.Tx(c.R.Context(), func(tx *sql.Tx) error {
-		if _, err := tx.Exec("UPDATE registrations SET state='cancelled',updated_at=? WHERE id=?", now(), m.id); err != nil {
+		// A cancelled row can register again, so cancelling must not wipe out a rejection.
+		res, err := tx.Exec("UPDATE registrations SET state='cancelled',updated_at=? WHERE id=? AND state<>'rejected'", now(), m.id)
+		if err != nil {
+			return err
+		}
+		if n, _ := res.RowsAffected(); n == 0 {
+			return fail(409, "This registration was not selected, so there is no place to cancel")
+		}
+		if err := queueHooks(tx, m.ev.OrgID, m.eventID, "registration.state", map[string]any{"registration": m.id, "state": "cancelled"}); err != nil {
 			return err
 		}
 		if err := addHistory(tx, m.id, "registrant", "cancelled", ""); err != nil {

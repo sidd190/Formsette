@@ -20,6 +20,7 @@ export default function Messages({ base }: TabProps) {
   const [body, setBody] = useState(STARTERS[0].body);
   const [calendar, setCalendar] = useState(true);
   const [preview, setPreview] = useState<any[]>();
+  const [chosen, setChosen] = useState("");
   const { run, busy } = useAct();
   const say = useSay();
   const ids = (people.data?.responses || []).filter((r) => (who === "going" ? r.rsvp === "yes" : who === "silent" ? r.state === "accepted" && !r.rsvp : r.state === who)).map((r) => r.id);
@@ -39,7 +40,7 @@ export default function Messages({ base }: TabProps) {
               </select>
             )}</Labeled>
             <Labeled label="Start from">{(id) => (
-              <select id={id} value="" onChange={(e) => { const t = templates[Number(e.target.value)]; setSubject(t.subject); setBody(t.body); setPreview(undefined); }}>
+              <select id={id} value="" onChange={(e) => { const t = templates[Number(e.target.value)]; setSubject(t.subject); setBody(t.body); setChosen(t.id || ""); setPreview(undefined); }}>
                 <option value="" disabled>Choose a template</option>{templates.map((t: any, i) => <option key={t.name + i} value={i}>{t.name}</option>)}
               </select>
             )}</Labeled>
@@ -53,6 +54,7 @@ export default function Messages({ base }: TabProps) {
             <button type="button" className="btn" disabled={busy || !ids.length} onClick={() => run(async () => setPreview((await api("POST", base + "/messages/preview", message)).messages))}>Preview</button>
             <button className="btn go" disabled={busy || !ids.length}>Mail {ids.length}</button>
             <button type="button" className="btn plain" onClick={() => { const name = prompt("Name this template"); if (name) run(async () => { await api("POST", base + "/templates", { name, subject, body }); await saved.reload(); }, "Template saved"); }}>Save as template</button>
+            {chosen && <button type="button" className="btn plain danger" onClick={() => confirm("Delete this saved template?") && run(async () => { await api("DELETE", `${base}/templates/${chosen}`); setChosen(""); await saved.reload(); }, "Template deleted")}>Delete template</button>}
           </div>
         </form>
         <aside className="preview">

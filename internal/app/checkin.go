@@ -143,6 +143,7 @@ func (s *Server) apply(tx *sql.Tx, c *Ctx, gate string, op Op) (OpResult, error)
 		if err != nil {
 			var ae *apiError
 			if errors.As(err, &ae) {
+				res.Name = strings.TrimSpace(op.Name)
 				return no("rejected", ae.Msg)
 			}
 			return res, err
@@ -251,6 +252,15 @@ func (s *Server) walkIn(tx *sql.Tx, c *Ctx, op Op) (string, error) {
 	}
 	p.Enrollment = truncate(strings.ToUpper(strings.TrimSpace(p.Enrollment)), 30)
 	p.Phone = truncate(strings.TrimSpace(p.Phone), 20)
+	// Walking in must not quietly overturn a decision: an organizer changes the state first.
+	var rejected bool
+	if err := tx.QueryRow(`SELECT EXISTS(SELECT 1 FROM registrations WHERE event_id=?1 AND state='rejected' AND ((?2<>'' AND email=?2) OR (?3<>'' AND enrollment=?3)))`,
+		ev.ID, p.Email, p.Enrollment).Scan(&rejected); err != nil {
+		return "", err
+	}
+	if rejected {
+		return "", fail(409, "Not selected for this event. An organizer has to confirm them first.")
+	}
 	var id, state string
 	err = tx.QueryRow(`SELECT id,state FROM registrations WHERE event_id=?1 AND ((?2<>'' AND email=?2) OR (?3<>'' AND enrollment=?3)) ORDER BY (email=?2) DESC LIMIT 1`,
 		ev.ID, p.Email, p.Enrollment).Scan(&id, &state)

@@ -4,7 +4,8 @@ import { STEP, ticketCode } from "./ticket";
 export type Person = { id: string; name: string; enrollment: string; state: string; rsvp: string; secret?: string; inAt: number; outAt: number; gate: string };
 export type GateEvent = { id: string; title: string; venue: string; startsAt: number; walkIns: boolean; ticketMode: string; checkout: boolean };
 export type Op = { id: string; kind: "in" | "out" | "undo" | "walkin"; reg: string; code?: string; at: number; reason?: string; name?: string; email?: string; enrollment?: string; phone?: string };
-export type Verdict = { kind: "in" | "check" | "stop"; title: string; detail: string; reg?: string };
+// `ask` is a check-in waiting for the volunteer to confirm who `who` is.
+export type Verdict = { kind: "in" | "check" | "stop"; title: string; detail: string; reg?: string; ask?: Omit<Op, "id" | "at">; who?: string };
 
 /** Judge a scanned code against the roster. Returns the person when the ticket is genuine. */
 export async function readTicket(code: string, ev: GateEvent, people: Person[], now: number): Promise<{ person?: Person; idCheck: boolean; problem?: Verdict }> {

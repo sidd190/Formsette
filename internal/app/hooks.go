@@ -99,5 +99,19 @@ func (s *Server) handleCreateHook(c *Ctx) (any, error) {
 }
 
 func (s *Server) handleDeleteHook(c *Ctx) (any, error) {
-	return nil, s.deleteOwned(c, "DELETE FROM webhooks WHERE id=? AND org_id=?", c.R.PathValue("hook"), c.OrgID)
+	id := c.R.PathValue("hook")
+	return nil, s.db.Tx(c.R.Context(), func(tx *sql.Tx) error {
+		// Queued retries carry their own address and secret, so they would outlive the webhook.
+		if _, err := tx.Exec("DELETE FROM outbox WHERE kind='hook' AND state<>'sent' AND org_id=?2 AND secret=(SELECT secret FROM webhooks WHERE id=?1 AND org_id=?2)", id, c.OrgID); err != nil {
+			return err
+		}
+		res, err := tx.Exec("DELETE FROM webhooks WHERE id=? AND org_id=?", id, c.OrgID)
+		if err != nil {
+			return err
+		}
+		if n, _ := res.RowsAffected(); n == 0 {
+			return errNotFound
+		}
+		return c.audit(tx, "delete", id, "")
+	})
 }

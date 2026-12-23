@@ -54,10 +54,12 @@ func (s *Server) routes() []route {
 		{"GET " + ev + "/responses", pRead, s.handleResponses},
 		{"GET " + ev + "/responses/{reg}", pRead, s.handleResponseDetail},
 		{"PUT " + ev + "/responses/{reg}/review", pRead, s.handleReview},
+		{"PUT " + ev + "/responses/{reg}", pEdit, s.handleEditResponse},
 		{"DELETE " + ev + "/responses/{reg}", pEdit, s.handleDeleteResponse},
 		{"POST " + ev + "/states", pRead, s.handleBulkState},
 		{"GET " + ev + "/files/{file}", pRead, s.handleFile},
 
+		{"GET /api/public/clubs/{slug}", pPublic, s.handlePublicClub},
 		{"GET /api/public/events/{slug}", pPublic, s.handlePublicEvent},
 		{"POST /api/public/events/{slug}/register", pPublic, s.handleRegister},
 		{"GET /api/r", pPublic, s.handleMine},

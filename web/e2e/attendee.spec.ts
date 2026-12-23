@@ -1,6 +1,32 @@
 import { expect, test } from "@playwright/test";
 import { seed, setState, shot } from "./helpers";
 
+test("registration needs no mouse", async ({ page }) => {
+  const s = await seed(page, "keyboard");
+  await page.goto("/e/" + s.slug);
+  const tabTo = async (target: ReturnType<typeof page.getByLabel>) => {
+    for (let i = 0; i < 40; i++) {
+      if (await target.evaluate((el) => el === document.activeElement)) return;
+      await page.keyboard.press("Tab");
+    }
+    throw new Error("cannot be reached with Tab: " + target);
+  };
+  const type = async (label: string | RegExp, text: string) => {
+    await tabTo(page.getByLabel(label, { exact: true }));
+    await page.keyboard.type(text);
+  };
+  await type("Your name", "Zoya Khan");
+  await type("Email", "zoya@example.edu");
+  await tabTo(page.getByLabel("1st")); // a radio group is one Tab stop
+  await page.keyboard.press("ArrowRight");
+  await tabTo(page.getByLabel("Tech"));
+  await page.keyboard.press("Space");
+  await type(/Why this club/, "To learn.");
+  await tabTo(page.getByRole("button", { name: "Register" }));
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("heading", { name: "You are on the list" })).toBeVisible();
+});
+
 test("an attendee registers on a phone and gets a ticket", async ({ page, browser }) => {
   const s = await seed(page, "attendee");
   const phone = await browser.newContext({ viewport: { width: 360, height: 740 }, baseURL: "http://localhost:3302" });

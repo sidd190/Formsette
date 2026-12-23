@@ -53,6 +53,13 @@ export default function Builder({ base, org, event, reload }: TabProps) {
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 4 } }), useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }));
   const fields = form.sections.flatMap((s) => s.fields);
   const setSection = (i: number, s: Section) => change({ sections: form.sections.map((x, j) => (j === i ? s : x)) });
+  const sectionUp = (i: number) => {
+    const next = [...form.sections];
+    [next[i - 1], next[i]] = [next[i], next[i - 1]];
+    change({ sections: next });
+  };
+  const moveField = (f: FieldT, to: string) =>
+    change({ sections: form.sections.map((s) => ({ ...s, fields: s.id === to ? [...s.fields, f] : s.fields.filter((x) => x.id !== f.id) })) });
   const addSection = () => change({ sections: [...form.sections, { id: uid(), title: "", fields: [] }] });
   const addField = (i: number, type: string) => {
     const f: FieldT = { id: uid(), type, label: "", ...(HAS_OPTIONS.includes(type) ? { options: ["Option 1"] } : {}) };
@@ -94,10 +101,11 @@ export default function Builder({ base, org, event, reload }: TabProps) {
             {form.sections.length > 1 && (
               <div className="inline">
                 <Labeled label="Section title">{(id) => <input id={id} value={s.title} onChange={(e) => setSection(i, { ...s, title: e.target.value })} />}</Labeled>
+                <button className="btn plain" disabled={i === 0} onClick={() => sectionUp(i)}>Move section up</button>
                 <button className="btn plain" onClick={() => confirm("Delete this section and its questions?") && change({ sections: form.sections.filter((x) => x.id !== s.id) })}>Delete section</button>
               </div>
             )}
-            {i > 0 && <Condition cond={s.showIf} before={form.sections.slice(0, i).flatMap((x) => x.fields)} onChange={(showIf) => setSection(i, { ...s, showIf })} what="section" />}
+            {(i > 0 || s.showIf) && <Condition cond={s.showIf} before={form.sections.slice(0, i).flatMap((x) => x.fields)} onChange={(showIf) => setSection(i, { ...s, showIf })} what="section" />}
             <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={dragEnd(i)}>
               <SortableContext items={s.fields.map((f) => f.id)} strategy={verticalListSortingStrategy}>
                 <ul className="questions">
@@ -105,7 +113,8 @@ export default function Builder({ base, org, event, reload }: TabProps) {
                     <Row key={f.id} f={f} open={open === f.id} before={fields.slice(0, fields.findIndex((x) => x.id === f.id))}
                       onToggle={() => setOpen(open === f.id ? "" : f.id)}
                       onChange={(nf) => setSection(i, { ...s, fields: s.fields.map((x) => (x.id === f.id ? nf : x)) })}
-                      onDelete={() => setSection(i, { ...s, fields: s.fields.filter((x) => x.id !== f.id) })} />
+                      onDelete={() => setSection(i, { ...s, fields: s.fields.filter((x) => x.id !== f.id) })}
+                      sections={form.sections} at={s.id} onMove={(to) => moveField(f, to)} />
                   ))}
                 </ul>
               </SortableContext>
@@ -129,7 +138,7 @@ export default function Builder({ base, org, event, reload }: TabProps) {
   );
 }
 
-function Row({ f, open, before, onToggle, onChange, onDelete }: { f: FieldT; open: boolean; before: FieldT[]; onToggle: () => void; onChange: (f: FieldT) => void; onDelete: () => void }) {
+function Row({ f, open, before, onToggle, onChange, onDelete, sections, at, onMove }: { f: FieldT; open: boolean; before: FieldT[]; onToggle: () => void; onChange: (f: FieldT) => void; onDelete: () => void; sections: Section[]; at: string; onMove: (to: string) => void }) {
   const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } = useSortable({ id: f.id });
   const num = (v: string) => (v === "" ? undefined : Number(v));
   const bounds = { short: "length", long: "length", number: "value", scale: "step", multi: "choices" }[f.type];
@@ -161,6 +170,9 @@ function Row({ f, open, before, onToggle, onChange, onDelete }: { f: FieldT; ope
           <Check label="Required" checked={!!f.required} onChange={(required) => onChange({ ...f, required })} />
           <Check label="Hide from blind reviewers" checked={!!f.identifying} onChange={(identifying) => onChange({ ...f, identifying })} hint="For answers that reveal who someone is. Files are always hidden." />
           <Condition cond={f.showIf} before={before} onChange={(showIf) => onChange({ ...f, showIf })} what="question" />
+          {sections.length > 1 && (
+            <Labeled label="In section">{(id) => <select id={id} value={at} onChange={(e) => onMove(e.target.value)}>{sections.map((s, n) => <option key={s.id} value={s.id}>{s.title || `Section ${n + 1}`}</option>)}</select>}</Labeled>
+          )}
           <button className="btn plain danger" onClick={onDelete}>Delete question</button>
         </div>
       )}
@@ -169,7 +181,7 @@ function Row({ f, open, before, onToggle, onChange, onDelete }: { f: FieldT; ope
 }
 
 function Condition({ cond, before, onChange, what }: { cond?: Cond; before: FieldT[]; onChange: (c?: Cond) => void; what: string }) {
-  if (before.length === 0) return null;
+  if (before.length === 0 && !cond) return null; // a moved question keeps a way to clear its condition
   const target = before.find((f) => f.id === cond?.field);
   return (
     <div className="inline cond">

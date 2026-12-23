@@ -18,6 +18,7 @@ Status: accepted. Answers the tenancy and self-hosting questions.
 | Score, recommend, shortlist | y | y | y | y | |
 | Accept, reject, delete, message | y | y | y | | |
 | Check in, walk-ins, undo | y | y | y | | y |
+| Correct answers | y | y | y | | |
 | Attendance corrections, export | y | y | y | | |
 | Members, webhooks, audit, defaults | y | y | | | |
 | Grant owner or admin | y | | | | |
