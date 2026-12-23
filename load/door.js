@@ -66,10 +66,11 @@ export function scan(data) {
   if (n < PACED) checkIn(data, n, "paced");
 }
 export function rush(data) {
-  checkIn(data, PACED + exec.vu.idInTest % BURST, "burst");
+  checkIn(data, PACED + exec.scenario.iterationInTest, "burst"); // iteration numbers are unique, VU ids are shared with other scenarios
 }
 
 export function teardown(data) {
   const s = http.get(BASE + data.p + "/stats", auth).json();
   console.log(`arrived ${s.arrivals.length} of ${s.total}`);
+  check(s, { "one record per person": (x) => x.arrivals.length === PACED + BURST });
 }
