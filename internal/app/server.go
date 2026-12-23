@@ -301,7 +301,7 @@ func (s *Server) static(w http.ResponseWriter, r *http.Request) {
 	if name == "" {
 		name = "index.html"
 	}
-	if _, err := fs.Stat(s.web, name); err != nil {
+	if st, err := fs.Stat(s.web, name); err != nil || st.IsDir() {
 		name = "index.html" // client-side route
 	}
 	if strings.HasPrefix(name, "assets/") {

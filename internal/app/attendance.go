@@ -150,6 +150,9 @@ func (s *Server) handleStats(c *Ctx) (any, error) {
 			continue
 		}
 		first, _, _ := strings.Cut(p.Name, " ")
+		if c.blind() {
+			first = ""
+		}
 		crowd = append(crowd, map[string]any{"id": p.ID, "name": first, "state": p.State, "rsvp": p.RSVP, "inAt": p.InAt})
 	}
 	return map[string]any{"total": len(list), "states": states, "gates": gates, "arrivals": arrivals, "walkIns": walkIns,

@@ -230,6 +230,10 @@ func (s *Server) handleRegister(c *Ctx) (any, error) {
 		}
 		if oldID != "" && oldState != "cancelled" {
 			duplicate = true
+			// Someone repeating a stranger's address must not be able to flood it.
+			if !s.lim.allow("again:"+in.Email, 3) {
+				return nil
+			}
 			return s.confirmation(tx, ev, oldID, oldName, in.Email, mailState(oldState))
 		}
 		form, err := s.latestForm(tx, ev)

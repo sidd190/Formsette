@@ -34,6 +34,7 @@ func main() {
 }
 
 func run(args []string) error {
+	syscall.Umask(0o077) // the database and its backups hold the signing key
 	env := os.Getenv
 	addr := cmp.Or(env("FORMSETTE_ADDR"), "127.0.0.1:3300")
 	cfg := app.Config{

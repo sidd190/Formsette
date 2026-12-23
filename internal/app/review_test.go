@@ -21,6 +21,11 @@ func TestReviewShortlistAndBlind(t *testing.T) {
 	rv.status(400, "PUT", p+"/responses/"+a+"/review", map[string]any{"scores": map[string]any{"Skill": 11}})
 	rv.ok("PUT", p+"/responses/"+a+"/review", map[string]any{"scores": map[string]any{"Skill": 7}, "recommend": "yes"})
 	rv.status(403, "POST", p+"/states", map[string]any{"ids": []string{a}, "state": "accepted"})
+	for _, f := range rv.ok("GET", p+"/stats", nil)["crowd"].([]any) {
+		if f.(map[string]any)["name"] != "" {
+			t.Fatal("stats leaked a name", f)
+		}
+	}
 	rv.ok("POST", p+"/states", map[string]any{"ids": []string{a}, "state": "shortlisted"})
 	o.ok("POST", p+"/states", map[string]any{"ids": []string{a}, "state": "accepted"})
 	if got := rv.ok("POST", p+"/states", map[string]any{"ids": []string{a}, "state": "submitted"}); got["changed"] != 0.0 {

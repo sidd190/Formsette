@@ -3,6 +3,7 @@ package app
 import (
 	"context"
 	"database/sql"
+	"os"
 )
 
 // erase removes everything personal and leaves an anonymous row so counts stay right.
@@ -89,6 +90,9 @@ func (s *Server) sweep(ctx context.Context) error {
 
 // Backup writes a consistent copy while the server is running.
 func Backup(dbPath, out string) error {
+	if _, err := os.Stat(dbPath); err != nil {
+		return err // never "back up" a database that openDB would have to invent
+	}
 	db, err := openDB(dbPath)
 	if err != nil {
 		return err
