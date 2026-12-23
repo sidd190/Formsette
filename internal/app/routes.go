@@ -32,5 +32,13 @@ func (s *Server) routes() []route {
 		{"PUT " + ev + "/draft", pEdit, s.handleSaveDraft},
 		{"POST " + ev + "/publish-form", pEdit, s.handlePublishForm},
 		{"POST " + org + "/import/google-form", pEdit, s.handleImportGForm},
+
+		{"GET /api/public/events/{slug}", pPublic, s.handlePublicEvent},
+		{"POST /api/public/events/{slug}/register", pPublic, s.handleRegister},
+		{"GET /api/r", pPublic, s.handleMine},
+		{"PUT /api/r", pPublic, s.handleMineUpdate},
+		{"POST /api/r/rsvp", pPublic, s.handleMineRSVP},
+		{"POST /api/r/cancel", pPublic, s.handleMineCancel},
+		{"GET /api/r/calendar", pPublic, s.handleMineICS},
 	}
 }
