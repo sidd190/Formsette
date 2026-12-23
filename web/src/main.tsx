@@ -8,6 +8,7 @@ import { lazy, StrictMode, Suspense } from "react";
 import { createRoot } from "react-dom/client";
 import { Route, Switch, Link } from "wouter";
 import { Toaster, Empty, Loading } from "./ui";
+import { Campus } from "./Scenes";
 
 const Landing = lazy(() => import("./pages/Landing"));
 const Login = lazy(() => import("./pages/Login"));
@@ -38,7 +39,7 @@ createRoot(document.getElementById("root")!).render(
           <Route path="/c/:slug">{(p) => <Club slug={p.slug} />}</Route>
           <Route path="/r" component={Mine} />
           <Route path="/api-docs" component={ApiDocs} />
-          <Route><main className="night-page"><Link href="/" className="wordmark">Formsette</Link><Empty>There is no page here. <Link href="/">Start over</Link>.</Empty></main></Route>
+          <Route><Campus><Link href="/" className="wordmark">Formsette</Link><Empty>There is no page here. <Link href="/">Start over</Link>.</Empty></Campus></Route>
         </Switch>
       </Suspense>
     </Toaster>

@@ -3,6 +3,7 @@ import { useLocation, Link } from "wouter";
 import { api, useLoad } from "../lib/api";
 import { PersonMark } from "../PersonMark";
 import { Labeled, useAct, Title } from "../ui";
+import { Campus } from "../Scenes";
 
 export default function Login() {
   const [, go] = useLocation();
@@ -31,7 +32,7 @@ export default function Login() {
   };
 
   return (
-    <main className="night-page mid">
+    <Campus mid>
       <Link href="/" className="wordmark">Formsette</Link>
       <div className="over" aria-hidden="true">{["asha", "ravi", "meera", "imran", "farah", "you2"].map((id) => <PersonMark key={id} id={id} />)}</div>
       <div className="sheet narrow">
@@ -62,6 +63,6 @@ export default function Login() {
           </form>
         )}
       </div>
-    </main>
+    </Campus>
   );
 }

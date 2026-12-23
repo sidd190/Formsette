@@ -2,10 +2,11 @@
 import { Link } from "wouter";
 import { useLoad, when } from "../lib/api";
 import { Empty, Loading, Title } from "../ui";
+import { Campus } from "../Scenes";
 
 export default function Club({ slug }: { slug: string }) {
   const { data, error } = useLoad(`/public/clubs/${slug}`);
-  if (error) return <main className="night-page"><Empty>{error.status === 404 ? "There is no club here." : error.message}</Empty></main>;
+  if (error) return <Campus><Empty>{error.status === 404 ? "There is no club here." : error.message}</Empty></Campus>;
   if (!data) return <Loading />;
   return (
     <main className="page">

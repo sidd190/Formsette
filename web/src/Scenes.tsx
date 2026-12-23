@@ -206,3 +206,8 @@ export function Street({ home = false }: { home?: boolean }) {
     </svg>
   );
 }
+
+/** Every page a guest sees stands on the same street. */
+export function Campus({ mid = false, children }: { mid?: boolean; children: ReactNode }) {
+  return <div className="campus"><main className={mid ? "night-page mid" : "night-page"}>{children}</main><Street /></div>;
+}

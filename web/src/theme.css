@@ -141,7 +141,7 @@ dialog::backdrop { background: rgba(16,20,27,.7); }
 .crowd { width: 100%; height: min(56vh, 520px); display: block; }
 
 /* Public side: the event's name on the loud colour, the form on white paper over it. */
-.night-page { min-height: 100dvh; background: radial-gradient(color-mix(in srgb, var(--ink) 22%, transparent) 1px, transparent 1.3px) 0 0 / 28px 28px var(--brand); color: var(--ink); padding: 1rem max(1rem, 4vw) 2rem; }
+.campus { min-height: 100dvh; display: flex; flex-direction: column; background: var(--brand); } .night-page { flex: 1; width: 100%; color: var(--ink); padding: 1rem max(1rem, 4vw) 2rem; }
 .sheet { background: var(--tube); color: var(--ink); max-width: 640px; margin-top: 1.5rem; border: 1px solid var(--ink); padding: 1rem clamp(1rem, 4vw, 2rem) 1.6rem; border-radius: 0; }
 .sheet.narrow { max-width: 420px; }
 .sheet .btn { margin-right: .4rem; }
@@ -372,3 +372,5 @@ th { font-size: .92rem; color: var(--soft); }
 @media (prefers-reduced-motion: reduce) { .scene *, .street * { animation: none !important; } .scene .robot { offset-distance: 60%; } }
 @media (max-width: 1000px) { .steps > ol, .screens > div { grid-template-columns: repeat(2, minmax(0, 1fr)); } .steps li:nth-child(2n + 1) .scene { border-left: 2px solid var(--ink); } }
 @media (max-width: 640px) { .steps > ol, .screens > div { grid-template-columns: minmax(0, 1fr); } .scene { border: 2px solid var(--ink) !important; } .steps > ol { row-gap: 2.5rem; } .steps li > :not(svg) { margin-inline: 0; } }
+.campus .street { flex: none; margin: 1rem 0 1.2rem; }
+@media print { .street { display: none; } }

@@ -7,6 +7,7 @@ import { STEP, ticketCode } from "../lib/ticket";
 import { Labeled, STATE_WORD, useAct, Empty, Loading } from "../ui";
 import { Banner } from "./Public";
 import { Wristband } from "../Wristband";
+import { Campus } from "../Scenes";
 
 export default function Mine() {
   // The link token stays in the fragment and in this tab; it never reaches server logs.
@@ -23,7 +24,7 @@ export default function Mine() {
   // The ticket must open in a basement with no signal.
   const d = me.data || (me.error?.status === 0 && cached?.ticket ? cached : undefined);
 
-  if (!token || (me.error && !d)) return <main className="night-page"><Empty>{me.error?.message || "Open the link from your confirmation mail."}</Empty></main>;
+  if (!token || (me.error && !d)) return <Campus><Empty>{me.error?.message || "Open the link from your confirmation mail."}</Empty></Campus>;
   if (!d) return <Loading />;
   const ev = d.event;
   const post = (path: string, body: unknown, done?: string) => run(async () => { await api("POST", path, body, token); await me.reload(); }, done);
@@ -44,7 +45,7 @@ export default function Mine() {
   });
 
   return (
-    <main className="night-page">
+    <Campus>
       <Banner title={ev.title} meta={[when(ev.startsAt), ev.venue]} />
       <div className="sheet">
         <p className="state-line">{d.name}: <b>{STATE_WORD[d.state]}</b>{d.arrivedAt > 0 && <>, checked in at {clock(d.arrivedAt)}</>}</p>
@@ -76,7 +77,7 @@ export default function Mine() {
           </>
         )}
       </div>
-    </main>
+    </Campus>
   );
 }
 

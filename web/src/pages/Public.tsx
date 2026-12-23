@@ -5,6 +5,7 @@ import { FormFields } from "../FormFields";
 import { newOpID } from "../lib/gate";
 import type { Answers } from "../lib/form";
 import { Labeled, useSay, Empty, Loading, Title } from "../ui";
+import { Campus } from "../Scenes";
 
 export function Banner({ title, meta, org }: { title: string; meta: string[]; org?: string }) {
   return (
@@ -65,10 +66,10 @@ export default function Public({ slug }: { slug: string }) {
     }
   };
 
-  if (error) return <main className="night-page"><Empty>{error.status === 404 ? "This event does not exist or is not open yet." : error.message}</Empty></main>;
+  if (error) return <Campus><Empty>{error.status === 404 ? "This event does not exist or is not open yet." : error.message}</Empty></Campus>;
   if (!ev) return <Loading />;
   return (
-    <main className="night-page">
+    <Campus>
       <Banner title={ev.title} org={ev.org} meta={[when(ev.startsAt), ev.venue]} />
       <div className="sheet">
         {done ? (
@@ -101,6 +102,6 @@ export default function Public({ slug }: { slug: string }) {
         )}
       </div>
       <footer className="foot"><Link href="/">Runs on Formsette</Link></footer>
-    </main>
+    </Campus>
   );
 }
