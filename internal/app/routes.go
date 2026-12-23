@@ -2,6 +2,7 @@ package app
 
 func (s *Server) routes() []route {
 	const org = "/api/orgs/{org}"
+	const ev = org + "/events/{event}"
 	return []route{
 		{"GET /api/me", pPublic, s.handleMe},
 		{"POST /api/auth/link", pPublic, s.handleRequestLink},
@@ -22,5 +23,14 @@ func (s *Server) routes() []route {
 		{"POST " + org + "/tokens", pManage, s.handleCreateToken},
 		{"DELETE " + org + "/tokens/{token}", pManage, s.handleDeleteToken},
 		{"GET " + org + "/audit", pManage, s.handleAudit},
+
+		{"GET " + org + "/events", pMember, s.handleListEvents},
+		{"POST " + org + "/events", pEdit, s.handleCreateEvent},
+		{"GET " + ev, pMember, s.handleGetEvent},
+		{"PUT " + ev, pEdit, s.handleUpdateEvent},
+		{"DELETE " + ev, pEdit, s.handleDeleteEvent},
+		{"PUT " + ev + "/draft", pEdit, s.handleSaveDraft},
+		{"POST " + ev + "/publish-form", pEdit, s.handlePublishForm},
+		{"POST " + org + "/import/google-form", pEdit, s.handleImportGForm},
 	}
 }
