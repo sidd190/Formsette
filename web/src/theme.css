@@ -227,7 +227,7 @@ dialog::backdrop { background: rgba(16,20,27,.7); }
 .signsheet { background: #fff; min-height: 100dvh; padding: 1.5rem; }
 .signsheet table { max-width: 800px; } .signsheet td, .signsheet th { border: 1px solid #000; height: 2.4rem; }
 .signsheet th { white-space: normal; }
-.signs { display: flex; justify-content: space-between; max-width: 800px; margin-top: 5rem; }
+.signs { display: flex; flex-wrap: wrap; gap: 2rem; justify-content: space-between; max-width: 800px; margin-top: 5rem; }
 .signs p { border-top: 1px solid #000; padding-top: .3rem; min-width: 12rem; }
 @media print {
   .noprint, .top, .tabs, .actions, .toast, .door .hint { display: none !important; }
@@ -235,3 +235,5 @@ dialog::backdrop { background: rgba(16,20,27,.7); }
 }
 @media (max-width: 600px) { .top .who { display: none; } .flex-banner { padding: 1.2rem 1.4rem; } .land-top nav > a:not(.btn) { display: none; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
+.page > .wordmark { color: var(--blue) !important; }
+@media (max-width: 480px) { .signsheet { padding: .5rem; } .signsheet td, .signsheet th { padding: .2rem; font-size: .85rem; white-space: normal; overflow-wrap: anywhere; } }

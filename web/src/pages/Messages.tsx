@@ -73,7 +73,7 @@ export default function Messages({ base }: TabProps) {
       </div>
       <div className="head"><h2>Delivery</h2><button className="btn" onClick={() => run(async () => { await api("POST", base + "/messages/retry"); await sent.reload(); }, "Retrying")}>Retry unsent</button></div>
       {sent.data?.messages.length === 0 ? <p className="empty">Nothing sent yet.</p> : (
-        <div className="table-wrap"><table>
+        <div className="table-wrap" role="region" aria-label="Table" tabIndex={0}><table>
           <thead><tr><th>To</th><th>Subject</th><th>State</th><th>When</th></tr></thead>
           <tbody>{sent.data?.messages.map((m: any) => (
             <tr key={m.id}><td>{m.target}</td><td>{m.subject}</td><td><span className={"tag " + m.state}>{m.state}</span>{m.last_error && <small>{m.attempts} tries: {m.last_error}</small>}</td><td className="num">{when(m.sent_at || m.created_at)}</td></tr>

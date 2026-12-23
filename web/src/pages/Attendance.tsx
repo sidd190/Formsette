@@ -28,7 +28,7 @@ export default function Attendance({ base, org, event }: TabProps) {
       </div>
       <p className="hint">Choose the export columns under Settings. Check them against the format your college asks for.</p>
       {shown.length === 0 ? <p className="empty">Nobody to show. People appear here once they are confirmed or checked in.</p> : (
-        <div className="table-wrap"><table>
+        <div className="table-wrap" role="region" aria-label="Table" tabIndex={0}><table>
           <thead><tr><th>Person</th><th>In</th><th>Out</th><th>Gate</th><th>Counts</th><th></th></tr></thead>
           <tbody>{shown.map((a) => (
             <tr key={a.id}>

@@ -55,7 +55,7 @@ export default function Responses({ base, event, role }: TabProps) {
       {shown.length === 0 ? (
         <p className="empty">{all?.length ? "Nothing matches these filters." : "No responses yet. Share the public page or its QR poster."}</p>
       ) : (
-        <div className="table-wrap">
+        <div className="table-wrap" role="region" aria-label="Table" tabIndex={0}>
           <table>
             <thead>
               <tr>

@@ -6,3 +6,5 @@ web/node_modules
 *.db-*
 *.orig
 data/
+web/.e2e/
+web/test-results/

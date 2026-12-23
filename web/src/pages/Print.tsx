@@ -29,13 +29,13 @@ export function Sheet({ org, id }: { org: string; id: string }) {
   return (
     <main className="signsheet">
       <button className="btn noprint" onClick={() => print()}>Print</button>
-      <table>
+      <div className="table-wrap" role="region" aria-label="Attendance sheet" tabIndex={0}><table>
         <thead>
           <tr><th colSpan={5}><h1>{ev.data.settings.sheetTitle || ev.data.title}</h1><p>{[when(ev.data.startsAt), ev.data.venue].filter(Boolean).join(", ")}</p></th></tr>
           <tr><th>S. No.</th><th>Name</th><th>Enrollment No.</th><th>Present</th><th>Signature</th></tr>
         </thead>
         <tbody>{people.map((a: any, i: number) => <tr key={a.id}><td>{i + 1}</td><td>{a.name}</td><td>{a.enrollment}</td><td>{a.counted ? "P" : ""}</td><td /></tr>)}</tbody>
-      </table>
+      </table></div>
       <div className="signs"><p>Event coordinator</p><p>Faculty coordinator</p></div>
     </main>
   );

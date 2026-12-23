@@ -43,3 +43,7 @@ createRoot(document.getElementById("root")!).render(
   </StrictMode>,
 );
 if (import.meta.env.PROD && "serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js");
+// Sign-in and registration links differ only in the fragment, which does not reload the page by itself.
+addEventListener("hashchange", () => {
+  if (location.hash.length > 1 && (location.pathname === "/login" || location.pathname === "/r")) location.reload();
+});
