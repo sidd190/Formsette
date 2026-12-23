@@ -33,6 +33,13 @@ func (s *Server) routes() []route {
 		{"POST " + ev + "/publish-form", pEdit, s.handlePublishForm},
 		{"POST " + org + "/import/google-form", pEdit, s.handleImportGForm},
 
+		{"GET " + ev + "/checkin/roster", pCheckin, s.handleRoster},
+		{"POST " + ev + "/checkin/sync", pCheckin, s.handleSync},
+		{"GET " + ev + "/stats", pMember, s.handleStats},
+		{"GET " + ev + "/attendance", pEdit, s.handleAttendance},
+		{"PUT " + ev + "/attendance/{reg}", pEdit, s.handleCorrect},
+		{"GET " + ev + "/export", pEdit, s.handleExport},
+
 		{"GET " + ev + "/templates", pEdit, s.handleTemplates},
 		{"POST " + ev + "/templates", pEdit, s.handleSaveTemplate},
 		{"DELETE " + ev + "/templates/{template}", pEdit, s.handleDeleteTemplate},
