@@ -1,7 +1,6 @@
 import { Link } from "wouter";
-import { Dissolve } from "../Dissolve";
 import { Flow } from "../Flow";
-import { Halftone } from "../Halftone";
+import { Scene, Street } from "../Scenes";
 import { STAGES } from "../lib/journey";
 import { StageScreen } from "../StageScreen";
 
@@ -22,24 +21,33 @@ export default function Landing() {
           <p>Formsette runs one campus event end to end. Sign-ups, shortlist, messages, QR entry at the door, attendance for club hours.</p>
           <div className="actions">
             <a href="#run" className="btn go">Run it for your club</a>
-            <a href="#steps" className="btn tick">See one evening</a>
+            <a href="#steps" className="btn tick">See how it goes</a>
           </div>
         </div>
         <Flow />
+        <Street />
       </div>
-      <Dissolve />
       <main>
         <section id="steps" className="steps">
-          <h2>One evening, eight steps</h2>
+          <h2>One event, notice board to signed sheet</h2>
           <ol>
-            {STAGES.map(([title, text], i) => (
-              <li key={title} className={"step tint-" + i}>
-                <div className="pic"><Halftone print={i} /><StageScreen stage={i} /></div>
+            {STAGES.map(([when, title, text], i) => (
+              <li key={title}>
+                <Scene stage={i} />
+                <p className="when">{when}</p>
                 <h3>{title}</h3>
                 <p>{text}</p>
               </li>
             ))}
           </ol>
+        </section>
+        <section className="screens">
+          <h2>What is on the screen</h2>
+          <div>
+            {[[0, "The form, on their phone"], [1, "The pile, on your laptop"], [5, "The answer at the door"], [7, "The sheet, ready to print"]].map(([stage, name]) => (
+              <figure key={stage}><StageScreen stage={stage as number} /><figcaption>{name}</figcaption></figure>
+            ))}
+          </div>
         </section>
         <section className="truth">
           <h2>What it will not do for you</h2>
@@ -70,7 +78,7 @@ docker exec CONTAINER formsette admin you@example.edu`}</code></pre>
           </div>
         </section>
       </main>
-      <Dissolve up />
+      <div className="homeward"><Street home /></div>
       <footer className="land-foot">
         <span className="wordmark">Formsette</span>
         <nav aria-label="Footer"><a href="#steps">How it goes</a><a href="#run">Run it</a><Link href="/api-docs">REST API</Link><Link href="/login">Organizer sign in</Link></nav>

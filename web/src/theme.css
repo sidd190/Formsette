@@ -262,7 +262,7 @@ tr[data-picked="true"] td { background: var(--soft-brand); }
 
 /* Landing: one loud page with the whole event drawn across it, then the evening in eight prints. */
 .landing { --edge: max(1.25rem, 2.8vw); }
-.opening { background: radial-gradient(color-mix(in srgb, var(--ink) 22%, transparent) 1px, transparent 1.3px) 0 0 / 32px 32px var(--brand); color: var(--ink); overflow: hidden; }
+.opening { background: var(--brand); color: var(--ink); overflow: hidden; }
 .land-top { display: flex; justify-content: space-between; align-items: center; gap: .5rem; padding: 1rem var(--edge); }
 .land-top nav { display: flex; gap: 1.8rem; align-items: center; } .land-top nav a:not(.btn) { color: inherit; text-decoration: none; } .land-top nav a:not(.btn):hover { text-decoration: underline; }
 .landing .wordmark { font-size: 1.9rem; }
@@ -276,20 +276,12 @@ tr[data-picked="true"] td { background: var(--soft-brand); }
 .flow { display: block; width: 100%; height: clamp(300px, 50vh, 460px); margin-top: 1rem; }
 .landing main > section { padding: 5.5rem var(--edge); max-width: 1520px; margin-inline: auto; }
 .landing h2 { font-size: clamp(2.2rem, 4.2vw, 3.6rem); letter-spacing: -.035em; margin: 0 0 2rem; }
-.steps > ol { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 1.5rem; }
-.step { grid-column: span 4; background: var(--tint); padding-bottom: 1.8rem; --tint: #fff0f6; --print: #ffc2dc; } .step:nth-child(4) { grid-column: span 5; } .step:nth-child(5) { grid-column: span 7; }
-.tint-1, .tint-6 { --tint: #eff5ff; --print: #cfe1ff; } .tint-2, .tint-5 { --tint: #ecf9f1; --print: #bdebd0; } .tint-3 { --tint: #fff2ea; --print: #ffd3b8; } .tint-4 { --tint: #f4f0ff; --print: #dccffc; }
-.step .pic { position: relative; height: 22rem; background: var(--print); display: grid; place-items: center; overflow: hidden; } .halftone { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.step .screen { position: relative; width: min(24rem, 80%); max-height: 86%; border: 1px solid var(--ink); transition: translate .35s cubic-bezier(.2,.8,.2,1); } .step:hover .screen { translate: 0 -6px; }
-.step:nth-child(5) .screen { width: min(28rem, 84%); }
-.step h3 { font-size: 1.85rem; margin: 1.4rem 1.5rem .3rem; } .step > p { margin: 0 1.5rem; color: var(--soft); }
 .landing .truth { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem 3rem; border-block: 1px solid var(--ink); max-width: none; } .truth h2 { margin: 0 !important; } .truth p { font-size: 1.2rem; }
 .run { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 2rem 4rem; } .run h2 { margin-bottom: 1rem !important; }
 .run pre { background: var(--ink); color: #fff; padding: 1.4rem; margin: 0 0 1.4rem; overflow-x: auto; font: 400 .78rem/1.9 var(--mono); } .run ol { padding-left: 1.3rem; } .run li { margin: .3rem 0; }
 .landing .foot { padding: 1.5rem var(--edge); margin: 0; border-top: 1px solid var(--line); }
-@media (max-width: 1000px) { .step, .step:nth-child(n) { grid-column: span 6; } .landing .truth, .run { grid-template-columns: minmax(0, 1fr); } }
-@media (max-width: 640px) { .step:nth-child(n) { grid-column: 1 / -1; } .step .pic { height: 19rem; } .step .screen { width: 86%; } .land-top nav a:not(.btn) { display: none; } .landing main > section { padding-block: 3.5rem; } .pitch h1 { font-size: 2.8rem; } .pitch p { font-size: 1.1rem; } }
-.landing .step .screen h2 { font-size: 1.8rem; margin: .3rem 0 .6rem; }
+@media (max-width: 1000px) { .landing .truth, .run { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 640px) { .land-top nav a:not(.btn) { display: none; } .landing main > section { padding-block: 3.5rem; } .pitch h1 { font-size: 2.8rem; } .pitch p { font-size: 1.1rem; } }
 .flex-banner .by { font-weight: 400; }
 /* On a wide screen the event stays in view while the form scrolls. */
 @media (min-width: 1000px) {
@@ -302,8 +294,6 @@ tr[data-picked="true"] td { background: var(--soft-brand); }
 /* Smooth edges: drawings fade out instead of stopping, screens arrive instead of snapping in. */
 html { scroll-behavior: smooth; }
 .flow { -webkit-mask-image: linear-gradient(90deg, transparent, #000 7%); mask-image: linear-gradient(90deg, transparent, #000 7%); }
-.dissolve { display: block; margin-top: -1px; }
-.landing .dissolve + main > section:first-child { padding-top: 3rem; }
 .page, .night-page > .sheet, .tab-body { animation: arrive .32s cubic-bezier(.2,.8,.2,1); }
 @keyframes arrive { from { opacity: 0; translate: 0 10px; } }
 .btn, input, select, textarea, .pick, .tabs a, .lanes button, a.row { transition: background-color .18s, color .18s, border-color .18s, translate .18s cubic-bezier(.2,.8,.2,1); }
@@ -356,13 +346,29 @@ th { font-size: .92rem; color: var(--soft); }
 
 .verb { display: inline-block; min-width: 4.2rem; font-weight: 700; color: var(--blue); } .verb.get { color: var(--green); } .verb.delete { color: var(--red); }
 .api > div { padding: .8rem 0; }
-.land-foot { background: var(--brand); display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 2.5rem; padding: 1.5rem var(--edge) 2.5rem; margin-top: -1px; }
+.land-foot { background: var(--brand); display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 2.5rem; padding: 1.5rem var(--edge) 2.5rem; }
 .land-foot nav { display: flex; flex-wrap: wrap; gap: .4rem 1.6rem; flex: 1; } .land-foot a { color: inherit; text-decoration: none; display: inline-flex; min-height: 32px; align-items: center; } .land-foot a:hover { text-decoration: underline; } .land-foot p { margin: 0; }
 .landing .truth { border: 0; background: var(--wash); max-width: calc(1520px - 2 * var(--edge)); padding: 4rem clamp(1.5rem, 4vw, 4rem); margin-inline: max(var(--edge), calc((100% - 1520px) / 2 + var(--edge))); }
-.step .screen { box-shadow: 0 0 0 0 var(--ink); } .step .pic::after { content: ""; position: absolute; inset: auto 0 0; height: 30%; background: linear-gradient(transparent, var(--tint)); pointer-events: none; } .step .screen { z-index: 1; }
 @media print { .toast { display: none; } }
 @media (max-width: 640px) { .land-foot { flex-direction: column; align-items: flex-start; } }
 /* Tabs run off the side of a phone: fade there, so it reads as more to scroll. */
 @media (max-width: 640px) { .tabs { -webkit-mask-image: linear-gradient(90deg, #000 88%, transparent); mask-image: linear-gradient(90deg, #000 88%, transparent); padding-right: 12%; } .lede .tag { margin-left: 0; } }
 .rows:empty { display: none; }
 .signsheet th { color: var(--ink); }
+
+/* The week and the night: one drawn strip, two rows of four, sharing a ground line. */
+.steps > ol { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); row-gap: 3.5rem; }
+.steps li { padding-bottom: .5rem; } .steps li > :not(svg) { margin-inline: 1.1rem; }
+.scene { display: block; width: 100%; aspect-ratio: 400 / 272; border-block: 2px solid var(--ink); border-right: 2px solid var(--ink); overflow: hidden; }
+.steps li:nth-child(4n + 1) .scene { border-left: 2px solid var(--ink); }
+.steps .when { font: 500 .88rem/1 var(--mono); color: var(--blue); margin-block: 1.2rem .5rem; } .steps h3 { font-size: 1.7rem; line-height: 1.1; margin-block: 0 .4rem; } .steps li > p:last-child { color: var(--soft); margin-block: 0; }
+.street { display: block; width: 100%; height: clamp(120px, 12.6vw, 200px); margin-top: .5rem; } .homeward { background: var(--white); margin-bottom: -2px; }
+.screens > div { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.5rem; align-items: end; } .screens figure { margin: 0; } .screens figcaption { border-top: 1px solid var(--line); margin-top: 1.2rem; padding-top: .8rem; color: var(--soft); }
+.screens .screen { border: 1px solid var(--ink); }
+.scene .walker, .street .walker { animation: stroll 1.1s ease-in-out infinite alternate; } @keyframes stroll { from { translate: 0 0; rotate: -1.2deg; } to { translate: 0 -2.5px; rotate: 1.2deg; } }
+.scene .bubble { animation: say 5s infinite; transform-box: fill-box; transform-origin: 20% 100%; } @keyframes say { 0%, 4% { scale: .6; opacity: 0; } 9%, 92% { scale: 1; opacity: 1; } 100% { opacity: 0; } }
+.scene .torch { animation: torch 3.4s infinite; } @keyframes torch { 0%, 100%, 46%, 54% { opacity: .75; } 50% { opacity: .45; } }
+.scene .robot { offset-path: path("M96 98c0-44 70-52 96-22s52 34 92 6"); offset-rotate: 0deg; animation: follow 7s ease-in-out infinite alternate; } @keyframes follow { from { offset-distance: 2%; } to { offset-distance: 98%; } }
+@media (prefers-reduced-motion: reduce) { .scene *, .street * { animation: none !important; } .scene .robot { offset-distance: 60%; } }
+@media (max-width: 1000px) { .steps > ol, .screens > div { grid-template-columns: repeat(2, minmax(0, 1fr)); } .steps li:nth-child(2n + 1) .scene { border-left: 2px solid var(--ink); } }
+@media (max-width: 640px) { .steps > ol, .screens > div { grid-template-columns: minmax(0, 1fr); } .scene { border: 2px solid var(--ink) !important; } .steps > ol { row-gap: 2.5rem; } .steps li > :not(svg) { margin-inline: 0; } }
