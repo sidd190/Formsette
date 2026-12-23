@@ -33,6 +33,17 @@ func (s *Server) routes() []route {
 		{"POST " + ev + "/publish-form", pEdit, s.handlePublishForm},
 		{"POST " + org + "/import/google-form", pEdit, s.handleImportGForm},
 
+		{"GET " + ev + "/templates", pEdit, s.handleTemplates},
+		{"POST " + ev + "/templates", pEdit, s.handleSaveTemplate},
+		{"DELETE " + ev + "/templates/{template}", pEdit, s.handleDeleteTemplate},
+		{"POST " + ev + "/messages/preview", pEdit, s.handlePreview},
+		{"POST " + ev + "/messages", pEdit, s.handleSend},
+		{"GET " + ev + "/messages", pEdit, s.handleOutbox},
+		{"POST " + ev + "/messages/retry", pEdit, s.handleRetry},
+		{"GET " + org + "/webhooks", pManage, s.handleHooks},
+		{"POST " + org + "/webhooks", pManage, s.handleCreateHook},
+		{"DELETE " + org + "/webhooks/{hook}", pManage, s.handleDeleteHook},
+
 		{"GET " + ev + "/responses", pRead, s.handleResponses},
 		{"GET " + ev + "/responses/{reg}", pRead, s.handleResponseDetail},
 		{"PUT " + ev + "/responses/{reg}/review", pRead, s.handleReview},
