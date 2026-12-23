@@ -8,3 +8,4 @@ web/node_modules
 data/
 web/.e2e/
 web/test-results/
+web/.e2e-run.log
