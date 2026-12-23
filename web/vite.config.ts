@@ -17,6 +17,8 @@ function precache(): Plugin {
 
 export default defineConfig({
   plugins: [react(), precache()],
+  // Inlined fonts would be blocked by the page's security policy.
+  build: { assetsInlineLimit: 0 },
   server: { proxy: { "/api": "http://127.0.0.1:3300" } },
   test: { include: ["src/**/*.test.ts"] },
 } as any);
