@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"errors"
 	"io"
+	"slices"
 	"strings"
 )
 
@@ -101,8 +102,8 @@ func (s *Server) handleMineUpdate(c *Ctx) (any, error) {
 	}
 	return nil, s.db.Tx(c.R.Context(), func(tx *sql.Tx) error {
 		// The upload can be slow: an erasure or a decision may have landed since the first read.
-		var email string
-		if err := tx.QueryRow("SELECT email,state FROM registrations WHERE id=?", m.id).Scan(&email, &m.state); err != nil {
+		var email, enrollment, phone string
+		if err := tx.QueryRow("SELECT email,state,enrollment,phone FROM registrations WHERE id=?", m.id).Scan(&email, &m.state, &enrollment, &phone); err != nil {
 			return err
 		}
 		if email != m.email || !m.editable() {
@@ -136,7 +137,25 @@ func (s *Server) handleMineUpdate(c *Ctx) (any, error) {
 		if err := saveFiles(tx, m.eventID, m.id, files, answers); err != nil {
 			return err
 		}
-		return addHistory(tx, m.id, "registrant", "edited", "")
+		if err := addHistory(tx, m.id, "registrant", "edited", ""); err != nil {
+			return err
+		}
+		// Registering with a made-up number and correcting it afterwards must not keep the place.
+		// Only a changed number counts: someone already accepted may share a phone with a person turned down later.
+		if m.state != "accepted" || (slices.Equal(dupKeys(&Response{Enrollment: p.Enrollment, Phone: p.Phone}), dupKeys(&Response{Enrollment: enrollment, Phone: phone}))) {
+			return nil
+		}
+		again, err := matchesRejected(tx, m.eventID, p.Enrollment, p.Phone)
+		if err != nil || !again {
+			return err
+		}
+		if _, err := tx.Exec("UPDATE registrations SET state='submitted' WHERE id=?", m.id); err != nil {
+			return err
+		}
+		if err := queueHooks(tx, m.ev.OrgID, m.eventID, "registration.state", map[string]any{"registration": m.id, "state": "submitted"}); err != nil {
+			return err
+		}
+		return addHistory(tx, m.id, "system", "submitted", rejectedMatch)
 	})
 }
 

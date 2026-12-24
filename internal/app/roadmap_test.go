@@ -50,6 +50,55 @@ func TestRejectionCannotBeDodged(t *testing.T) {
 	}
 }
 
+func TestRejectedPersonWithAnotherEmailWaitsForAnOrganizer(t *testing.T) {
+	e := newEnv(t)
+	o, org := e.org("o@a.edu", "Club")
+	p, slug := e.event(o, org, map[string]any{"capacity": 3, "settings": map[string]any{"waitlist": true}})
+	url := "/api/public/events/" + slug + "/register"
+	with := func(email, enrollment, phone string) map[string]any {
+		b := regBody(email, email)
+		b["enrollment"], b["phone"] = enrollment, phone
+		return b
+	}
+	first := e.anon().ok("POST", url, with("a@x.in", "0401", "+91 98765 43210"))
+	o.ok("POST", p+"/states", map[string]any{"ids": []string{first["id"].(string)}, "state": "rejected"})
+	state := func(id any) (s string) {
+		if err := e.s.db.R.QueryRow("SELECT state FROM registrations WHERE id=?", id).Scan(&s); err != nil {
+			t.Fatal(err)
+		}
+		return s
+	}
+	for i, b := range []map[string]any{with("b@x.in", "04 01", ""), with("c@x.in", "", "9876543210")} {
+		if got := e.anon().ok("POST", url, b); got["state"] != "submitted" {
+			t.Fatal("took a place without an organizer", i, got)
+		}
+	}
+	if n := e.count("SELECT count(*) FROM history WHERE note=?", rejectedMatch); n != 2 {
+		t.Fatal("organizers are not told why", n)
+	}
+	// A made-up number, corrected once the place is safe.
+	sly := e.anon().ok("POST", url, with("d@x.in", "9999", ""))
+	if sly["state"] != "accepted" {
+		t.Fatal(sly)
+	}
+	// Full now: the same person on the waitlist, then a seat opens.
+	late := e.anon().ok("POST", url, with("e@x.in", "0401", ""))
+	if late["state"] != "waitlisted" {
+		t.Fatal(late)
+	}
+	mine := e.anon()
+	mine.token = sly["token"].(string)
+	edit := map[string]any{"name": "Ravi", "enrollment": "0401", "answers": map[string]any{"why": "fun"}}
+	mine.ok("PUT", "/api/r", edit)
+	if got := state(sly["id"]); got != "submitted" {
+		t.Fatal("kept the place after correcting the number", got)
+	}
+	mine.ok("POST", "/api/r/cancel", nil)
+	if got := state(late["id"]); got != "submitted" {
+		t.Fatal("the waitlist let them in", got)
+	}
+}
+
 func TestDeletedWebhookStopsRetrying(t *testing.T) {
 	e := newEnv(t)
 	o, org := e.org("o@a.edu", "Club")

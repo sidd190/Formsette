@@ -266,8 +266,16 @@ func (s *Server) handleRegister(c *Ctx) (any, error) {
 		if len(bad) > 0 {
 			return &apiError{Code: 422, Msg: "Check the highlighted answers", Fields: bad}
 		}
+		again, err := matchesRejected(tx, ev.ID, in.Enrollment, in.Phone)
+		if err != nil {
+			return err
+		}
+		note := ""
+		if again {
+			note = rejectedMatch
+		}
 		res.State = "accepted"
-		if ev.Settings.Shortlisting {
+		if ev.Settings.Shortlisting || again { // an organizer decides, not the form
 			res.State = "submitted"
 		}
 		if ev.Capacity > 0 {
@@ -302,7 +310,7 @@ func (s *Server) handleRegister(c *Ctx) (any, error) {
 		if err := saveFiles(tx, ev.ID, res.ID, files, answers); err != nil {
 			return err
 		}
-		if err := addHistory(tx, res.ID, "registrant", res.State, ""); err != nil {
+		if err := addHistory(tx, res.ID, "registrant", res.State, note); err != nil {
 			return err
 		}
 		if err := queueHooks(tx, ev.OrgID, ev.ID, "registration.created", map[string]any{"registration": res.ID, "state": res.State}); err != nil {
@@ -318,6 +326,34 @@ func (s *Server) handleRegister(c *Ctx) (any, error) {
 		return nil, fail(409, "This email is already registered. We sent its link again.")
 	}
 	return res, nil
+}
+
+const rejectedMatch = "same enrollment or phone number as someone not selected"
+
+// matchesRejected reports whether the enrollment or phone number belongs to someone turned down for this event.
+// The public answer must not say so: anyone could type a classmate's number to learn their result.
+func matchesRejected(tx *sql.Tx, eventID, enrollment, phone string) (bool, error) {
+	mine := dupKeys(&Response{Enrollment: enrollment, Phone: phone})
+	if len(mine) == 0 {
+		return false, nil
+	}
+	rs, err := tx.Query("SELECT enrollment,phone FROM registrations WHERE event_id=? AND state='rejected'", eventID)
+	if err != nil {
+		return false, err
+	}
+	defer rs.Close()
+	for rs.Next() {
+		var r Response
+		if err := rs.Scan(&r.Enrollment, &r.Phone); err != nil {
+			return false, err
+		}
+		for _, k := range dupKeys(&r) {
+			if slices.Contains(mine, k) {
+				return true, nil
+			}
+		}
+	}
+	return false, rs.Err()
 }
 
 func mailState(state string) string {
@@ -341,15 +377,19 @@ func (s *Server) promote(tx *sql.Tx, eventID string) error {
 		if ev.Capacity > 0 && taken >= ev.Capacity {
 			return nil
 		}
-		var id, name, email string
-		err := tx.QueryRow("SELECT id,name,email FROM registrations WHERE event_id=? AND state='waitlisted' ORDER BY created_at, rowid LIMIT 1", ev.ID).Scan(&id, &name, &email)
+		var id, name, email, enrollment, phone string
+		err := tx.QueryRow("SELECT id,name,email,enrollment,phone FROM registrations WHERE event_id=? AND state='waitlisted' ORDER BY created_at, rowid LIMIT 1", ev.ID).Scan(&id, &name, &email, &enrollment, &phone)
 		if errors.Is(err, sql.ErrNoRows) {
 			return nil
 		} else if err != nil {
 			return err
 		}
+		again, err := matchesRejected(tx, ev.ID, enrollment, phone)
+		if err != nil {
+			return err
+		}
 		state := "accepted"
-		if ev.Settings.Shortlisting {
+		if ev.Settings.Shortlisting || again {
 			state = "submitted"
 		}
 		if _, err := tx.Exec("UPDATE registrations SET state=?,updated_at=? WHERE id=?", state, now(), id); err != nil {
